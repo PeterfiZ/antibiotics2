@@ -400,6 +400,47 @@ export const antibioticsData_DE: any[] = [
     "notes": "Klinisch äußerst wertvolle Option als einziges Beta-Laktam mit Wirksamkeit gegen MRSA."
   },
   {
+    id: "aztreonam",
+    name: "Aztreonam",
+    abbreviation: "ATM",
+    brandNames: "Azactam, Cayston (Inhalationslösung)",
+    group: "Monobactame",
+    halfLife: "1.7 - 2 Stunden (bei terminaler Niereninsuffizienz auf 6-8 Stunden verlängert)",
+    pae: "Mäßiger postantibiotischer Effekt bei Gram-negativen Stäbchen (1-2 Stunden)",
+    effectType: "bakterizid",
+    dosage: {
+      adult: "Systemisch i.v.: 1-2 g alle 8 Std. oder alle 6 Std. (bei schweren Infektionen oder P. aeruginosa: 2 g alle 8 Std. oder 2 g alle 6 Std. als verlängerte Infusion über 3-4 Std.). Inhalation (Mukoviszidose, Cayston): 75 mg 3x tgl. per Vernebler in 28-Tage-Zyklen.",
+      pediatric: "30-50 mg/kg i.v. alle 6-8 Std. (max. 6-8 g/Tag). Pulmonale Exazerbation bei Mukoviszidose: 50 mg/kg alle 6-8 Std. Neugeborene: 30 mg/kg alle 8-12 Std.",
+      renalAdjustment: "GFR > 50 ml/min: Keine Dosisanpassung. GFR 30-50 ml/min: Volle Initialdosis, dann 50-75% Dosis alle 8 Std. oder volle Dosis alle 12 Std. GFR 10-29 ml/min: 50% Dosis alle 8-12 Std. GFR < 10 ml/min: 25% Dosis alle 12 Std. Hämodialyse: 25% Ergänzungsdosis nach jeder HD. CRRT: 1-2 g alle 8-12 Std."
+    },
+    mechanismOfAction: "Bakterizides monozyklisches Beta-Lactam (Monobactam). Bindet hochselektiv und mit hoher Affinität an das Penicillin-Bindeprotein 3 (PBP-3) aerober Gram-negativer Stäbchen, hemmt die Peptidoglykansynthese der Zellwand und die Septenbildung, was zur Filamentierung und raschen Zelllyse führt. Keine Affinität zu PBPs von Gram-positiven Erregern oder Anaerobiern (vollkommen unwirksam gegen diese). EINZIGARTIGE EIGENSCHAFTEN: (1) Vollkommen stabil gegen die Hydrolyse durch Metallo-Beta-Laktamasen (MBL: NDM, VIM, IMP), da Zink-abhängige Carbapenemasen den Monobactam-Kern nicht spalten können. Da MBL-Stämme fast immer ko-exprimierte ESBL/AmpC tragen, ist die Kombination mit Avibactam (Aztreonam-Avibactam oder Aztreonam + CAZ-AVI) die stärkste Option gegen MBL-CRE. (2) Keine immunologische Kreuzallergie mit Penicillinen oder Carbapenemen! Einzige Ausnahme: CEFTAZIDIM, da beide Substanzen eine identische R1-Seitenkette besitzen.",
+    sideEffects: [
+      "Gastrointestinal: Diarrhö, Übelkeit, Erbrechen, selten Clostridioides-difficile-assoziierte Kolitis",
+      "Lokale Reaktionen an der Infusionsstelle (Phlebitis, Thrombophlebitis, Schmerzen)",
+      "Hepatisch: Vorübergehender, reversibler Anstieg von AST, ALT und alkalischer Phosphatase",
+      "Allergisch/Dermatologisch: Exanthem, Pruritus (Anaphylaxie extrem selten; sicher bei Penicillin-Allergie, außer bei Ceftazidim-Allergie!)",
+      "Hämatologisch: Eosinophilie, Neutropenie, Thrombozytopenie, positiver direkter Coombs-Test",
+      "Inhalativ (Cayston): Bronchospasmus, Husten, Heiserkeit, Pharynxreizung"
+    ],
+    spectrum: {
+      gramPositive: 0,
+      gramNegative: 2,
+      anaerobe: 0,
+      atypical: 0,
+      pseudomonas: 2,
+      other: "Reines aerobes Gram-negatives Spektrum (Enterobacterales und Pseudomonas aeruginosa). KEINE Wirkung gegen Gram-positive Bakterien oder Anaerobier. Stabil gegen Metallo-Beta-Laktamasen (NDM, VIM, IMP). Erstlinien-Beta-Lactam-Alternative bei schwerer Penicillin-Allergie (außer Ceftazidim-Allergie!)."
+    },
+    indications: [
+      "Schwere aerobe Gram-negative Infektionen (Urosepsis, nosokomiale Pneumonie, intraabdominelle Infektionen in Kombination mit einem Anti-Anaerobier wie Metronidazol)",
+      "Pseudomonas aeruginosa Infektionen (HAP/VAP, komplizierte Harnwegsinfektionen, Wund- und Blutstrominfektionen)",
+      "Metallo-Beta-Laktamase (MBL: blaNDM, blaVIM, blaIMP) bildende carbapenemresistente Enterobacterales (CRE) und CRPA (in Kombination mit Avibactam / CAZ-AVI)",
+      "Gram-negative Infektionen bei Patienten mit schwerer Typ-I-Penicillin-, Cephalosporin- oder Carbapenem-Allergie (außer bei bekannter Ceftazidim-Allergie)",
+      "Mukoviszidose-Patienten mit chronischer Pseudomonas aeruginosa Besiedlung der Atemwege (Inhalationstherapie - Cayston)",
+      "Febrile Neutropenie (in Kombination mit einem Gram-positiv wirksamen Antibiotikum wie Vancomycin)"
+    ],
+    notes: "KLINISCHE PERLE: Als monozyklisches Beta-Lactam ohne das bizyklische Grundgerüst der Penicilline besteht KEINE immunologische Kreuzallergie bei Patienten mit schwerer Penicillin-Anaphylaxie. EINZIGE AUSNAHME: CEFTAZIDIM, da beide Moleküle eine identische R1-Seitenkette aufweisen (bei Ceftazidim-Allergie ist auch Aztreonam kontraindiziert). Aufgrund seiner Immunität gegen Metallo-Beta-Laktamasen ist Aztreonam-Avibactam ein unverzichtbares Reservemedikament in der Intensivmedizin."
+  },
+  {
     "id": "meropenem",
     "name": "Meropenem",
     "abbreviation": "MEM",

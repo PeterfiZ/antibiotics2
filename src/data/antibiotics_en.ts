@@ -400,6 +400,47 @@ export const antibioticsData_EN: any[] = [
     "notes": "Clinically highly valuable option as the only anti-MRSA beta-lactam."
   },
   {
+    "id": "aztreonam",
+    "name": "Aztreonam",
+    "abbreviation": "ATM",
+    "brandNames": "Azactam, Cayston (inhalation)",
+    "group": "Monobactams",
+    "halfLife": "1.7 - 2 hours (prolonged to 6-8 hours in end-stage renal disease)",
+    "pae": "Moderate post-antibiotic effect against Gram-negative bacilli (1-2 hours)",
+    "effectType": "bactericidal",
+    "dosage": {
+      "adult": "Systemic IV: 1-2 g IV q8h or q6h (severe infections or P. aeruginosa: 2 g IV q8h or q6h extended infusion over 3-4 hours). Inhalation (cystic fibrosis, Cayston): 75 mg TID via nebulizer in 28-day cycles.",
+      "pediatric": "30-50 mg/kg IV q6-8h (max 6-8 g/day). Cystic fibrosis pulmonary exacerbation: 50 mg/kg IV q6-8h. Neonates: 30 mg/kg IV q8-12h based on age/weight.",
+      "renalAdjustment": "GFR > 50 mL/min: No change. GFR 30-50 mL/min: Usual initial dose, then 50-75% dose q8h or full dose q12h. GFR 10-29 mL/min: 50% dose q8-12h. GFR < 10 mL/min: 25% dose q12h. Hemodialysis: 25% supplemental dose after each HD session. CRRT: 1-2 g IV q8-12h."
+    },
+    "mechanismOfAction": "Bactericidal monocyclic beta-lactam (monobactam). Selectively binds with high affinity to penicillin-binding protein 3 (PBP-3) of aerobic Gram-negative bacilli, disrupting cell wall peptidoglycan synthesis and bacterial septum formation, leading to filamentation and rapid cell lysis. Completely lacks affinity for PBPs of Gram-positive bacteria and anaerobes, resulting in zero activity against them. UNIQUE CLINICAL PROFILE: (1) Naturally stable against hydrolysis by Metallo-beta-lactamases (MBLs: NDM, VIM, IMP) because zinc-dependent carbapenemases cannot cleave the monobactam core. Because MBL-producing strains almost always co-express ESBL/AmpC enzymes, combining aztreonam with avibactam (Aztreonam-Avibactam or Aztreonam + CAZ-AVI) is the premier regimen against MBL CRE strains. (2) Due to its monocyclic structure lacking a thiazolidine/dihydrothiazine ring, it does NOT cross-react with penicillin/carbapenem allergies! The SOLE exception is CEFTAZIDIME, with which it shares an identical R1 acyl side chain.",
+    "sideEffects": [
+      "Gastrointestinal: diarrhea, nausea, vomiting, rarely Clostridioides difficile colitis",
+      "Local infusion site reactions (phlebitis, thrombophlebitis, injection site discomfort)",
+      "Hepatic: transient reversible elevations in serum AST, ALT, and alkaline phosphatase",
+      "Dermatologic/Allergic: rash, pruritus (anaphylaxis is extremely rare; completely safe in penicillin-allergic patients, except in ceftazidime allergy!)",
+      "Hematologic: eosinophilia, neutropenia, thrombocytopenia, positive direct Coombs test",
+      "Inhalation route (Cayston): bronchospasm, cough, wheezing, pharyngolaryngeal irritation"
+    ],
+    "spectrum": {
+      "gramPositive": 0,
+      "gramNegative": 2,
+      "anaerobe": 0,
+      "atypical": 0,
+      "pseudomonas": 2,
+      "other": "Pure aerobic Gram-negative spectrum (Enterobacterales and Pseudomonas aeruginosa). ZERO activity against Gram-positives or anaerobes. Immune to Metallo-beta-lactamases (NDM, VIM, IMP). First-line beta-lactam alternative in severe penicillin allergy (except ceftazidime allergy)."
+    },
+    "indications": [
+      "Severe aerobic Gram-negative infections (urosepsis, nosocomial pneumonia, intra-abdominal infections combined with an anti-anaerobic agent)",
+      "Pseudomonas aeruginosa infections (HAP/VAP, complicated UTI, bloodstream and wound infections)",
+      "Metallo-beta-lactamase (MBL: blaNDM, blaVIM, blaIMP) producing carbapenem-resistant Enterobacterales (CRE) and CRPA (in combination with Avibactam / CAZ-AVI)",
+      "Gram-negative infections in patients with severe Type I penicillin, cephalosporin, or carbapenem allergy (contraindicated only with ceftazidime allergy)",
+      "Cystic fibrosis patients with chronic Pseudomonas aeruginosa airway infection (inhalation therapy - Cayston)",
+      "Febrile neutropenia (combined with an agent providing Gram-positive coverage, such as Vancomycin)"
+    ],
+    "notes": "CLINICAL PEARL: As a monocyclic beta-lactam lacking the bicyclic nucleus of penicillins, it does NOT cross-react with penicillin IgE antibodies; completely safe in anaphylactic penicillin allergy. The ONLY exception is CEFTAZIDIME, which shares an identical R1 side chain (avoid aztreonam in ceftazidime allergy). Additionally, natural stability against Metallo-beta-lactamases makes Aztreonam-Avibactam an indispensable reserve weapon in intensive care against NDM/VIM pathogens."
+  },
+  {
     "id": "meropenem",
     "name": "Meropenem",
     "abbreviation": "MEM",

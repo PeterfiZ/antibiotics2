@@ -536,6 +536,25 @@ export const PREGNANCY_LACTATION_DATA: Record<string, PregnancyLactationInfo> = 
     }
   },
 
+  // 2.5 MONOBACTAMS
+  aztreonam: {
+    pregnancySafe: true,
+    lactationSafe: true,
+    fdaCategory: 'B',
+    pregnancyStatus: 'safe',
+    lactationStatus: 'safe',
+    pregnancySummary: {
+      hu: 'FDA B. Terhességben biztonságos és megengedett. Kifejezetten ajánlott súlyos Gram-negatív és Pseudomonas fertőzésekben igazolt súlyos béta-laktám allergia esetén.',
+      en: 'FDA B. Safe and permitted in pregnancy. Recommended for severe Gram-negative and Pseudomonas infections in patients with documented severe beta-lactam allergy.',
+      de: 'FDA B. In der Schwangerschaft sicher und erlaubt. Empfohlen bei schweren Gram-negativen und Pseudomonas-Infektionen bei Patienten mit dokumentierter schwerer Betalaktam-Allergie.'
+    },
+    lactationSummary: {
+      hu: 'Szoptatás alatt alkalmazható. Csak minimális mennyiségben választódik ki az anyatejbe, a csecsemő bélrendszeréből alig szívódik fel.',
+      en: 'Compatible with breastfeeding. Excreted into breast milk in trace amounts with minimal oral bioavailability in the nursing infant.',
+      de: 'Mit dem Stillen vereinbar. Geht nur in minimalen Mengen in die Muttermilch über; orale Bioverfügbarkeit beim Säugling ist vernachlässigbar.'
+    }
+  },
+
   // 3. CARBAPENEMS
   meropenem: {
     pregnancySafe: true,

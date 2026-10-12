@@ -403,6 +403,47 @@ export const antibioticsData_HU: any[] = [
     notes: "Klinikailag rendkívül értékes opció, mint az egyetlen MRSA-ellenes béta-laktám."
   },
   {
+    id: "aztreonam",
+    name: "Aztreonam",
+    abbreviation: "ATM",
+    brandNames: "Cayston (inhalációs), Azactam",
+    group: "Monobaktámok",
+    halfLife: "1.7 - 2 óra (végstádiumú veseelégtelenségben 6-8 órára nyúlik)",
+    pae: "Gram-negatív bacilusoknál mérsékelt post-antibiotikus hatás (1-2 óra)",
+    effectType: "bactericid",
+    dosage: {
+      adult: "Szisztémás/IV: 3x 1-2 g i.v. naponta (súlyos fertőzésben vagy P. aeruginosa esetén 3x 2 g vagy 4x 2 g i.v., 3-4 órás elnyújtott infúzióban). Inhalációs (cisztás fibrózis, Cayston): 3x 75 mg/nap 28 napos ciklusokban.",
+      pediatric: "30-50 mg/ttkg i.v. 6-8 óránként (max. 6-8 g/nap). Cisztás fibrózis légúti fellángolás: 50 mg/ttkg q6-8h. Újszülötteknél: 30 mg/ttkg q8-12h.",
+      renalAdjustment: "GFR > 50 ml/perc: változatlan dózis. GFR 30-50 ml/perc: normál kezdő adag, majd 50-75% dózis q8h vagy teljes dózis q12h. GFR 10-29 ml/perc: 50% dózis q8-12h. GFR < 10 ml/perc: 25% dózis q12h. Hemodialízis: 25% pótdózis minden HD kezelés után. CRRT: 1-2 g q8-12h."
+    },
+    mechanismOfAction: "Baktericid monociklusos béta-laktám (monobaktám). Kifejezetten és nagy affinitással kötődik az aerob Gram-negatív baktériumok penicillin-kötő fehérje 3-asához (PBP-3), gátolva a sejtfal peptidoglikán szintézisét és a szeptumképződést, ami filamentációhoz és gyors bakteriális lízishez vezet. Gram-pozitív baktériumok és anaerobok PBP-jéhez nem kötődik (ezekre teljesen hatástalan). EGYEDÜLÁLLÓ TULAJDONSÁGOK: (1) Természetes stabilitás Metallo-béta-laktamázokkal (MBL: NDM, VIM, IMP) szemben, mivel a monociklusos gyűrűt a Zn2+-függő enzimek nem bontják le. Mivel az MBL-t hordozó törzsek szinte mindig egyidejűleg ESBL/AmpC enzimeket is termelnek, Avibactammal kombinálva (Aztreonam-Avibactam vagy Aztreonam + CAZ-AVI) az egyik leghatékonyabb fegyver a rettegett MBL CRE szuperbaktériumok ellen. (2) Nem mutat keresztreakciót a penicillin/karbapenem allergiával! Egyetlen kivétel a CEFTAZIDIM, amellyel azonos az R1 oldallánca.",
+    sideEffects: [
+      "Gastrointestinalis panaszok (hasmenés, hányinger, hányás, ritkán C. difficile colitis)",
+      "Helyi vénás reakciók (phlebitis, thrombophlebitis az infúzió beadási helyén)",
+      "Májfunkciós eltérések (átmeneti, reverzibilis transzamináz- és alkalikus foszfatáz emelkedés)",
+      "Bőrkiütés, viszketés (nagyon ritka anafilaxia; rendkívül biztonságos igazolt penicillin-allergiás betegekben, kivéve ceftazidim-túlérzékenység esetén!)",
+      "Vérképzőszervi eltérések (eosinophilia, neutropenia, thrombocytopenia, pozitív Coombs-teszt)",
+      "Inhalációs kezelésnél (Cayston): bronchospasmus, köhögés, rekedtség, pharyngealis irritáció"
+    ],
+    spectrum: {
+      gramPositive: 0,
+      gramNegative: 2,
+      anaerobe: 0,
+      atypical: 0,
+      pseudomonas: 2,
+      other: "Kifejezetten tiszta Gram-negatív spektrum (Enterobacterales és Pseudomonas aeruginosa). Gram-pozitívakra és anaerobokra EGYÁLTALÁN NEM HAT. Természetes stabilitás Metallo-béta-laktamázokkal (NDM, VIM, IMP) szemben. Penicillin-allergiában az elsővonalbeli béta-laktám alternatíva (kivéve Ceftazidim-allergia!)."
+    },
+    indications: [
+      "Súlyos aerob Gram-negatív fertőzések (urosepsis, nosocomialis pneumonia, szövődményes intraabdominalis fertőzések anaerob fedéssel kombinálva)",
+      "Pseudomonas aeruginosa infekciók (HAP/VAP, szövődményes húgyúti fertőzések, seb- és véráramfertőzések)",
+      "Metallo-béta-laktamáz (MBL: blaNDM, blaVIM, blaIMP) termelő karbapenem-rezisztens fertőzések (CRE, CRPA) Avibactammal kombinálva",
+      "Súlyos azonnali típusú penicillin-, cephalosporin- vagy karbapenem-allergiás betegek Gram-negatív fertőzései (kivéve ceftazidim-túlérzékenység!)",
+      "Cisztás fibrózisban szenvedő betegek krónikus Pseudomonas aeruginosa légúti infekciójának fenntartó szuppressziója (inhalációs Cayston)",
+      "Neutropeniás láz empirikus kezelése (Gram-pozitív szerrel, pl. Vancomycinnel kiegészítve)"
+    ],
+    notes: "KLINIKAI GYÖNGYSZEM: Mivel monociklusos béta-laktám, nem rendelkezik a penicillinekre jellemző biciklusos maggal, így biztonsággal adható igazolt súlyos penicillin-anaphylaxia esetén is! EGYETLEN KIVÉTEL: a Ceftazidim, amellyel azonos az R1 oldallánca, ezért ceftazidim-allergiában aztreonam sem adható. Emellett az MBL karbapenemázok elleni természetes stabilitása miatt az Aztreonam-Avibactam kombináció a modern intenzív terápia nélkülözhetetlen reserve eszköze."
+  },
+  {
     id: "meropenem",
     name: "Meropenem",
     abbreviation: "MEM",

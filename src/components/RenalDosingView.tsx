@@ -87,6 +87,7 @@ const defaultGroups: Record<string, { hu: string; en: string; de: string }> = {
   "ceftaroline-avibactam": { hu: "Cephalosporin + béta-laktamáz gátló", en: "Cephalosporin + beta-lactamase inhibitor", de: "Cephalosporin + Beta-Laktamase-Inhibitor" },
   "cefepime-taniborbactam": { hu: "Cephalosporin + béta-laktamáz gátló", en: "Cephalosporin + beta-lactamase inhibitor", de: "Cephalosporin + Beta-Laktamase-Inhibitor" },
   "cefiderocol": { hu: "Siderophor cephalosporin", en: "Siderophore cephalosporin", de: "Siderophor-Cephalosporin" },
+  "aztreonam": { hu: "Monobaktámok", en: "Monobactams", de: "Monobactame" },
   "penicillin v": { hu: "Természetes penicillinek", en: "Natural penicillins", de: "Natürliche Penicilline" }
 };
 

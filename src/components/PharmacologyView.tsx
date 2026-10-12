@@ -45,6 +45,7 @@ export const isStarredAntibiotic = (id: string | undefined): boolean => {
     baseId === "ceftaroline" ||
     baseId === "ceftolozane_tazobactam" ||
     baseId === "cefepime_tazobactam" ||
+    baseId === "aztreonam" ||
     baseId === "ertapenem" ||
     baseId === "imipenem_cilastatin" ||
     baseId === "meropenem" ||
@@ -146,7 +147,12 @@ export function getGroupOrderWeight(group: string): number {
     return 24; // default to 3rd gen middleweight
   }
 
-  // 3. CARBAPENEMS (Sejtfalszintézist gátlók - Carbapenemek)
+  // 3. MONOBACTAMS (Sejtfalszintézist gátlók - Monobaktámok)
+  if (g.includes('monobactam') || g.includes('monobaktam')) {
+    return 35;
+  }
+
+  // 4. CARBAPENEMS (Sejtfalszintézist gátlók - Carbapenemek)
   if (g.includes('carbapenem') || g.includes('karbapenem')) {
     if (g.includes('inhibitor') || g.includes('gátló') || g.includes('kombináció') || g.includes('relebactam') || g.includes('vaborbactam')) {
       return 41;
