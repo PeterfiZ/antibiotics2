@@ -22,13 +22,41 @@ interface PatientParams {
   rrt: 'none' | 'hd' | 'crrt';
 }
 
+type TdmDrugId =
+  | 'gentamicin'
+  | 'amikacin'
+  | 'vancomycin'
+  | 'voriconazole'
+  | 'piperacillin_tazobactam'
+  | 'meropenem'
+  | 'linezolid';
+
+const getDrugDisplayName = (id: TdmDrugId): string => {
+  switch (id) {
+    case 'piperacillin_tazobactam':
+      return 'Piperacillin / Tazobactam';
+    case 'meropenem':
+      return 'Meropenem';
+    case 'linezolid':
+      return 'Linezolid';
+    case 'vancomycin':
+      return 'Vancomycin';
+    case 'gentamicin':
+      return 'Gentamicin';
+    case 'amikacin':
+      return 'Amikacin';
+    case 'voriconazole':
+      return 'Voriconazole';
+  }
+};
+
 interface TdmParams {
-  drugId: 'gentamicin' | 'amikacin' | 'vancomycin' | 'voriconazole';
+  drugId: TdmDrugId;
   weight: string;
   currentDose: string;
   currentInterval: string; // hours
   measuredTrough: string;
-  measuredPeak: string; // optional for aminoglycosides
+  measuredPeak: string; // optional for aminoglycosides and linezolid
   rrt: 'none' | 'hd' | 'crrt';
 }
 
@@ -78,11 +106,14 @@ export default function TdmCalculatorView() {
       status_toxic: "Toxikus tartományban (Magas veszély!)",
       recommendation: "Klinikai javaslat és módosítás",
       model_note_title: "Alkalmazott farmakokinetikai modell (PK/PD)",
-      model_note_desc: "A TDM kalkulátor 1-kompartmentes lineáris farmakokinetikai modellt alkalmaz (Sawchuk-Zaske módszer / Matzke-féle elsőrendű eliminációs kinetika), a vesefunkció és elimináció becslésére a Cockcroft-Gault kreatinin-clearance (CrCl) képletet használva. Vancomycin (AUC24/MIC 400–600 mg·h/L) és Aminoglikozidok (IDSA 2026 konszenzus: Gentamicin AUC24 80–120 mg·h/L, Amikacin AUC24 200–300 mg·h/L) esetén a terápiavezérlés aranystandardja az AUC-vezérelt monitorozás az optimális hatékonyság elérése és a nefro/ototoxicitás (AKI) minimalizálása érdekében.",
+      model_note_desc: "A TDM kalkulátor 1-kompartmentes lineáris farmakokinetikai modellt alkalmaz (Sawchuk-Zaske módszer / Matzke-féle elsőrendű eliminációs kinetika), a vesefunkció és elimináció becslésére a Cockcroft-Gault kreatinin-clearance (CrCl) képletet használva. Vancomycin (AUC24/MIC 400–600 mg·h/L), Aminoglikozidok (IDSA 2026: Gentamicin AUC24 80–120 mg·h/L, Amikacin AUC24 200–300 mg·h/L) és Linezolid (AUC24 160–320 mg·h/L, völgy 2–8 mg/L) esetén az AUC/völgy-vezérelt monitorozás, míg béta-laktámoknál (Piperacillin/Tazobaktám, Meropenem) a 100% fT > MIC (1–4×MIC) elérése a terápiás cél.",
       tips_vancomycin: "Vancomycin esetében a figyelmeztetésekhez és a terápiavezérléshez az AUC/MIC meghatározása és a megfelelő tartomány a cél (a nemzetközi guideline-ok [ASHP/IDSA/PIDS/SIDP 2020] alapján megfelelőnek tartott tartomány: AUC24/MIC 400–600 mg·h/L, feltételezve, hogy a MIC = 1 mg/L). A korábbi kizárólagos völgykoncentráció-cél (15–20 mg/L súlyos, vagy 10–15 mg/L enyhe fertőzésben) szurrogátumként szolgálhat, de az AUC-vezérelt monitorozás igazoltan minimalizálja az akut vesekárosodás (AKI) és nefrotoxicitás kockázatát. 600 mg·h/L feletti AUC (vagy > 20 mg/L völgy) esetén a nefrotoxicitás rizikója drasztikusan megnő, míg < 400 mg·h/L esetén kezelési kudarc léphet fel. Mintavétel: közvetlenül a 4. vagy 5. dózis előtt (steady state).",
       tips_gentamicin: "Gentamicin esetén az IDSA 2026-os konszenzus irányelv alapján az elsődleges terápiás cél az AUC24 80–120 mg·h/L céltartomány elérése (völgykoncentráció < 1.0 mg/L, ideálisan < 0.5 mg/L mellett). 120 mg·h/L feletti AUC24 expozíció vagy magas völgykoncentráció esetén szignifikánsan nő az akut vesekárosodás (AKI) és a belsőfül-károsodás (ototoxicitás) kockázata, míg < 80 mg·h/L expozíció esetén mikrobiológiai és terápiás kudarc léphet fel. Egyszeri napi adagolásnál (ODD, 5-7 mg/kg) a csúcskoncentráció ideálisan 16-20 mg/L.",
       tips_amikacin: "Amikacin esetén az IDSA 2026-os irányelv szerint a terápiás cél az AUC24 200–300 mg·h/L tartomány biztosítása (völgykoncentráció < 5.0 mg/L, ideálisan < 2.5–4.0 mg/L mellett). 300 mg·h/L feletti AUC24 expozíció esetén a cochleáris/vesztibuláris ototoxicitás és nefrotoxicitás veszélye kifejezetten magas, míg < 200 mg·h/L expozíció mellett elégtelen a baktericid hatás. ODD adagolásnál (15-20 mg/kg) a csúcsszint 50-60 mg/L.",
       tips_voriconazole: "Voriconazolnál a TDM rendkívül fontos a nem-lineáris farmakokinetika és az egyéni különbségek miatt. A céltartomány szigorúan 1.5 - 5.0 mg/L. 5.5 - 6.0 mg/L felett kifejezett neurotoxicitás, látászavar és májkárosodás léphet fel.",
+      tips_piperacillin_tazobactam: "Piperacillin/Tazobaktám (a TDM során a piperacillin komponenst mérjük): időfüggő béta-laktám, cél a 100% fT > MIC, kritikus állapotban / Pseudomonas ellen 100% fT > 4×MIC. Az ESICM/ESCMID ajánlások szerinti völgy-/steady-state céltartomány: 16–64 mg/L (EUCAST P. aeruginosa breakpoint = 16 mg/L, ~70%-os szabad frakcióval számolva). 64 mg/L felett túlzott felhalmozódás áll fenn, míg > 150–157 mg/L felett meredeken emelkedik a neurotoxicitás (encephalopathia, myoclonus, görcsrohamok) kockázata. Mintavétel: steady-state völgy közvetlenül a következő adag előtt, vagy folyamatos infúziónál bármikor 24 óra után.",
+      tips_meropenem: "Meropenem: időfüggő karbapenem, cél a 100% fT > MIC (minimum > 2 mg/L az Enterobacterales/Pseudomonas EUCAST határértékhez), kritikus állapotú betegeknél 100% fT > 4×MIC (cél völgy-/steady-state tartomány: 2–16 mg/L, súlyos fertőzésben ideálisan 8–16 mg/L). 16–25 mg/L felett felesleges akkumuláció, míg > 44–64 mg/L felett szignifikáns neurotoxicitás (görcsrohamok, zavartság) és nefrotoxicitás kockázata áll fenn. A 3 órás elnyújtott infúzió jelentősen javítja a célelérést.",
+      tips_linezolid: "Linezolid: idő- és expozíciófüggő (AUC24/MIC cél 80–120, illetve 100% fT > MIC) oxazolidinon. A standard TDM völgykoncentrációs céltartomány szigorúan 2.0–8.0 mg/L (ez megfelel az optimális 160–320 mg·h/L AUC24 expozíciónak MIC = 2 mg/L esetén). Tartósan > 8–10 mg/L völgykoncentráció (vagy AUC24 > 300–350 mg·h/L) esetén — különösen veseelégtelenségben vagy > 10–14 napos kezelésnél — drasztikusan nő a thrombocytopenia, anaemia és mitochondriális neuropathia veszélye.",
       rrt_label: "Vesehelyettesítő kezelés",
       rrt_none: "Nincs dialízis",
       rrt_hd: "Hemodialízis (HD)",
@@ -136,11 +167,14 @@ export default function TdmCalculatorView() {
       status_toxic: "Toxic Range (High Danger!)",
       recommendation: "Clinical Recommendation",
       model_note_title: "Pharmacokinetic Model Used (PK/PD)",
-      model_note_desc: "The TDM calculator applies a 1-compartment linear pharmacokinetic model (Sawchuk-Zaske method / Matzke first-order elimination kinetics), estimating renal function and clearance with the Cockcroft-Gault formula. For Vancomycin (AUC24/MIC 400–600 mg·h/L) and Aminoglycosides (IDSA 2026 guidelines: Gentamicin AUC24 80–120 mg·h/L, Amikacin AUC24 200–300 mg·h/L), AUC-guided monitoring is the clinical gold standard to balance efficacy and minimize nephrotoxicity (AKI) and ototoxicity.",
+      model_note_desc: "The TDM calculator applies a 1-compartment linear pharmacokinetic model (Sawchuk-Zaske method / Matzke first-order elimination kinetics), estimating renal function and clearance with the Cockcroft-Gault formula. AUC-guided monitoring is the gold standard for Vancomycin (AUC24/MIC 400–600 mg·h/L), Aminoglycosides (IDSA 2026: Gentamicin AUC24 80–120 mg·h/L, Amikacin AUC24 200–300 mg·h/L), and Linezolid (AUC24 160–320 mg·h/L, trough 2–8 mg/L), whereas time-dependent beta-lactams (Piperacillin/Tazobactam, Meropenem) target 100% fT > MIC (1–4×MIC).",
       tips_vancomycin: "For Vancomycin, clinical warnings and monitoring emphasize that determining the AUC/MIC ratio and achieving the appropriate target range is the primary goal (guideline-recommended target range [ASHP/IDSA/PIDS/SIDP 2020]: AUC24/MIC 400–600 mg·h/L, assuming MIC = 1 mg/L). Surrogate trough levels (15–20 mg/L for severe infections, 10–15 mg/L for mild infections) can serve if AUC tools are unavailable, but AUC-guided dosing significantly minimizes acute kidney injury (AKI) and nephrotoxicity. Levels of AUC > 600 mg·h/L (or trough > 20 mg/L) sharply increase nephrotoxicity, whereas AUC < 400 mg·h/L risks microbiological failure. Draw trough levels immediately prior to the 4th or 5th dose (steady state).",
       tips_gentamicin: "For Gentamicin, per the IDSA 2026 consensus guidelines, the primary therapeutic target is an AUC24 of 80–120 mg·h/L (with trough < 1.0 mg/L, ideally < 0.5 mg/L). AUC24 exposures exceeding 120 mg·h/L or elevated trough levels significantly increase nephrotoxicity (AKI) and irreversible ototoxicity risks, while AUC24 < 80 mg·h/L carries a risk of clinical failure. In once-daily dosing (ODD, 5-7 mg/kg), target peak is 16-20 mg/L.",
       tips_amikacin: "For Amikacin, according to the IDSA 2026 guidelines, the target AUC24 range is 200–300 mg·h/L (with trough < 5.0 mg/L, ideally < 2.5–4.0 mg/L). AUC24 exposures above 300 mg·h/L significantly increase cochlear/vestibular ototoxicity and nephrotoxicity, whereas AUC24 < 200 mg·h/L risks microbiological underdosing and treatment failure. For once-daily dosing (15-20 mg/kg), target peak is 50-60 mg/L.",
       tips_voriconazole: "For Voriconazole, TDM is highly recommended due to non-linear pharmacokinetics. Target trough is strictly 1.5 - 5.0 mg/L. Levels above 5.5 - 6.0 mg/L are associated with neurotoxicity, visual disturbances, and hepatotoxicity.",
+      tips_piperacillin_tazobactam: "Piperacillin/Tazobactam (piperacillin component measured): time-dependent beta-lactam targeting 100% fT > MIC (100% fT > 4×MIC in critically ill / Pseudomonas infections). Per ESICM/ESCMID consensus, steady-state/trough target is 16–64 mg/L (based on EUCAST P. aeruginosa breakpoint of 16 mg/L and ~70% unbound fraction). Troughs > 64 mg/L reflect unnecessary accumulation, while > 150–157 mg/L sharply increases neurotoxicity risk (encephalopathy, myoclonus, seizures). Sample immediately prior to next dose at steady state, or anytime after 24h during continuous infusion.",
+      tips_meropenem: "Meropenem: time-dependent carbapenem targeting 100% fT > MIC (minimum > 2 mg/L for Enterobacterales/Pseudomonas EUCAST breakpoint), and 100% fT > 4×MIC in critical care (target trough/Css: 2–16 mg/L; ideally 8–16 mg/L in severe sepsis). Levels > 16–25 mg/L indicate excess accumulation, while > 44–64 mg/L carries significant risk of neurotoxicity (seizures, encephalopathy) and nephrotoxicity. Extended 3-hour infusions substantially improve target attainment.",
+      tips_linezolid: "Linezolid: oxazolidinone driven by AUC24/MIC (target 80–120) and %T > MIC. The clinical TDM trough target is strictly 2.0–8.0 mg/L (corresponding to optimal AUC24 160–320 mg·h/L at MIC = 2 mg/L). Persistently elevated troughs > 8–10 mg/L (or AUC24 > 300–350 mg·h/L)—particularly in renal impairment or therapy > 10–14 days—strongly drive thrombocytopenia, anemia, and mitochondrial neuropathy.",
       rrt_label: "Renal Replacement Therapy",
       rrt_none: "No dialysis",
       rrt_hd: "Hemodialysis (HD)",
@@ -194,11 +228,14 @@ export default function TdmCalculatorView() {
       status_toxic: "Toxischer Bereich (Hohe Gefahr!)",
       recommendation: "Klinische Empfehlung",
       model_note_title: "Verwendetes pharmakokinetisches Modell (PK/PD)",
-      model_note_desc: "Der TDM-Rechner verwendet ein 1-Kompartiment-lineares pharmakokinetisches Modell (Sawchuk-Zaske-Methode / Matzke-Eliminationskinetik erster Ordnung) unter Verwendung der Cockcroft-Gault-Formel für die Nierenfunktion. Bei Vancomycin (AUC24/MHK 400–600 mg·h/L) und Aminoglykosiden (IDSA 2026-Leitlinie: Gentamicin AUC24 80–120 mg·h/L, Amikacin AUC24 200–300 mg·h/L) ist das AUC-gesteuerte TDM der klinische Goldstandard zur Optimierung der Wirksamkeit und Vermeidung von Nephro- und Ototoxizität.",
+      model_note_desc: "Der TDM-Rechner verwendet ein 1-Kompartiment-lineares pharmakokinetisches Modell (Sawchuk-Zaske-Methode / Matzke-Eliminationskinetik erster Ordnung) unter Verwendung der Cockcroft-Gault-Formel. AUC-gesteuertes TDM ist der Goldstandard bei Vancomycin (AUC24/MHK 400–600 mg·h/L), Aminoglykosiden (IDSA 2026: Gentamicin AUC24 80–120 mg·h/L, Amikacin AUC24 200–300 mg·h/L) und Linezolid (AUC24 160–320 mg·h/L, Talspiegel 2–8 mg/L), während zeitabhängige Beta-Lactame (Piperacillin/Tazobactam, Meropenem) 100% fT > MHK (1–4×MHK) anstreben.",
       tips_vancomycin: "Bei Vancomycin ist für die Warnhinweise und Dosissteuerung die Bestimmung von AUC/MHK und das Halten im adäquaten Zielbereich das primäre Ziel (leitlinienkonformer Zielbereich [ASHP/IDSA/PIDS/SIDP 2020]: AUC24/MHK 400–600 mg·h/L bei MHK = 1 mg/L). Die frühere alleinige Talspiegelsteuerung (15–20 mg/L bei schweren bzw. 10–15 mg/L bei leichten Infektionen) dient als Surrogat; AUC-gesteuertes TDM senkt nachweislich das Risiko einer akuten Nierenschädigung (AKI) und Nephrotoxizität. AUC > 600 mg·h/L (oder Talspiegel > 20 mg/L) steigert das Nephrotoxizitätsrisiko drastisch. Talspiegelentnahme unmittelbar vor der 4. oder 5. Dosis (Steady State).",
       tips_gentamicin: "Für Gentamicin gilt gemäß der IDSA 2026-Konsensusleitlinie ein primärer 24h-AUC-Zielbereich (AUC24) von 80–120 mg·h/L (bei einem Talspiegel < 1,0 mg/L, ideal < 0,5 mg/L). Eine AUC24 > 120 mg·h/L oder erhöhte Talspiegel steigern das Risiko für akute Nierenschädigung (AKI) und Ototoxizität drastisch, während < 80 mg·h/L das Therapieversagen begünstigt. Bei Einmaldosierung (ODD, 5-7 mg/kg) beträgt die Ziel-Spitze 16-20 mg/L.",
       tips_amikacin: "Für Amikacin liegt der Zielbereich gemäß der IDSA 2026-Leitlinie bei einer AUC24 von 200–300 mg·h/L (bei einem Talspiegel < 5,0 mg/L, ideal < 2,5–4,0 mg/L). Eine AUC24 > 300 mg·h/L steigert das Risiko für cochleäre/vestibuläre Ototoxizität und Nephrotoxizität erheblich, während < 200 mg·h/L unzureichende bakterizide Wirkung bedeutet. Bei Einmaldosierung (15-20 mg/kg) liegt die Ziel-Spitze bei 50-60 mg/L.",
       tips_voriconazole: "Bei Voriconazol ist ein TDM aufgrund der nichtlinearen Pharmakokinetik dringend erforderlich. Der Ziel-Talspiegel liegt streng bei 1,5 - 5,0 mg/L. Werte über 5,5 - 6,0 mg/L sind mit Neurotoxizität, Sehstörungen und Leberschäden assoziiert.",
+      tips_piperacillin_tazobactam: "Piperacillin/Tazobactam (gemessen wird die Piperacillin-Komponente): zeitabhängiges Beta-Lactam mit dem Ziel 100% fT > MHK (bei Intensivpatienten / Pseudomonas 100% fT > 4×MHK). Gemäß ESICM/ESCMID liegt der Zielbereich bei 16–64 mg/L (basierend auf EUCAST P. aeruginosa Grenzwert 16 mg/L). Werte > 64 mg/L zeigen eine Akkumulation; > 150–157 mg/L bergen ein stark erhöhtes Neurotoxizitätsrisiko (Enzephalopathie, Myoklonus, Krampfanfälle).",
+      tips_meropenem: "Meropenem: zeitabhängiges Carbapenem (Ziel: 100% fT > MHK, mindestens > 2 mg/L; bei kritisch Kranken 100% fT > 4×MHK, Zielbereich 2–16 mg/L, ideal 8–16 mg/L bei schwerer Sepsis). Talspiegel > 16–25 mg/L bedeuten eine unnötige Akkumulation, > 44–64 mg/L führen zu Neuro- und Nephrotoxizität. Eine verlängerte 3h-Infusion optimiert die Zielerreichung.",
+      tips_linezolid: "Linezolid: Oxazolidinon mit AUC24/MHK-Ziel (80–120) und %T > MHK. Der klinische Talspiegel-Zielbereich liegt streng bei 2,0–8,0 mg/L (entspricht AUC24 160–320 mg·h/L bei MHK = 2 mg/L). Anhaltende Talspiegel > 8–10 mg/L (oder AUC24 > 300–350 mg·h/L) — besonders bei Niereninsuffizienz oder Therapiedauer > 10–14 Tagen — erhöhen das Risiko für Thrombozytopenie, Anämie und Neuropathie drastisch.",
       rrt_label: "Nierenersatztherapie",
       rrt_none: "Keine Dialyse",
       rrt_hd: "Hämodialyse (HD)",
@@ -229,7 +266,7 @@ export default function TdmCalculatorView() {
     rrt: 'none'
   });
 
-  const [selectedInitialDrug, setSelectedInitialDrug] = useState<'gentamicin' | 'amikacin' | 'vancomycin' | 'voriconazole'>('vancomycin');
+  const [selectedInitialDrug, setSelectedInitialDrug] = useState<TdmDrugId>('vancomycin');
   const [calculatedCrCl, setCalculatedCrCl] = useState<number | null>(null);
 
   // State for TDM evaluation
@@ -418,6 +455,59 @@ export default function TdmCalculatorView() {
               ? "Die Hämodialyse eliminiert Voriconazol nicht signifikant; eine Zusatzdosis ist nicht erforderlich. Der i.v.-Hilfsstoff SBECD akkumuliert jedoch bei Nierenversagen/Dialyse, weshalb die orale Gabe dringend bevorzugt wird!"
               : "Hemodialysis does not significantly clear voriconazole, and no supplementary dose is needed. However, the IV vehicle SBECD accumulates during renal failure/dialysis, hence oral (p.o.) dosing is highly preferred!"
           };
+        case 'piperacillin_tazobactam':
+          return {
+            loading: currentLang === 'hu'
+              ? "4.5 g IV (30 perces telítő dózis)"
+              : currentLang === 'de'
+              ? "4,5 g i.v. (30 Min. Ladedosis)"
+              : "4.5 g IV (30-min loading dose)",
+            maintenance: "2.25 g IV",
+            interval: currentLang === 'hu'
+              ? "q8h - q12h (+ 0.75-2.25 g pótdózis HD után)"
+              : currentLang === 'de'
+              ? "q8h - q12h (+ 0,75-2,25 g nach HD)"
+              : "q8h - q12h (+ 0.75-2.25 g post-HD supplement)",
+            notes: currentLang === 'hu'
+              ? "A hemodialízis a piperacillin/tazobaktam kb. 30–40%-át eltávolítja. A telítő dózis után 2.25 g q8h–q12h javasolt, HD napokon a kezelés végén pótlással. TDM ajánlott a neurotoxicitás elkerülésére (cél: 16–64 mg/L, < 150 mg/L)."
+              : currentLang === 'de'
+              ? "Die Hämodialyse eliminiert ca. 30–40 % von Piperacillin/Tazobactam. Nach der Ladedosis 2,25 g q8h–q12h verabreichen, an Dialysetagen mit Zusatzdosis nach HD. TDM zur Vermeidung von Neurotoxizität empfohlen (Ziel: 16–64 mg/L)."
+              : "Hemodialysis clears ~30–40% of piperacillin/tazobactam. After loading, administer 2.25 g q8h–q12h with a post-HD supplement on dialysis days. TDM recommended to avoid neurotoxicity (target: 16–64 mg/L)."
+          };
+        case 'meropenem':
+          return {
+            loading: currentLang === 'hu'
+              ? "1000 mg IV (súlyos/CNS esetén 2000 mg)"
+              : currentLang === 'de'
+              ? "1000 mg i.v. (schwer/ZNS: 2000 mg)"
+              : "1000 mg IV (severe/CNS: 2000 mg)",
+            maintenance: currentLang === 'hu' ? "500 mg IV (súlyos esetben 1000 mg)" : currentLang === 'de' ? "500 mg i.v. (schwer: 1000 mg)" : "500 mg IV (severe: 1000 mg)",
+            interval: currentLang === 'hu'
+              ? "q24h (HD napokon a dialízis után adandó)"
+              : currentLang === 'de'
+              ? "q24h (an HD-Tagen nach der Dialyse)"
+              : "q24h (administer post-HD on dialysis days)",
+            notes: currentLang === 'hu'
+              ? "A meropenem hatékonyan dializálható (~50% ürül HD alatt). Napi 500 mg q24h (HD napokon szigorúan a dialízis kezelés végén beadva). TDM cél: 2–16 mg/L (> 44 mg/L felett görcskockázat)."
+              : currentLang === 'de'
+              ? "Meropenem ist gut dialysierbar (~50 % Elimination). 500 mg q24h, an HD-Tagen stets nach der Dialyse verabreichen. TDM-Ziel: 2–16 mg/L (> 44 mg/L Krampfrisiko)."
+              : "Meropenem is efficiently cleared by hemodialysis (~50% removed). Give 500 mg q24h, always administered post-dialysis on HD days. TDM target: 2–16 mg/L (> 44 mg/L carries seizure risk)."
+          };
+        case 'linezolid':
+          return {
+            loading: "600 mg IV / p.o.",
+            maintenance: "600 mg IV / p.o.",
+            interval: currentLang === 'hu'
+              ? "q12h (HD napokon a dialízis után)"
+              : currentLang === 'de'
+              ? "q12h (an HD-Tagen nach Dialyse)"
+              : "q12h (administer post-HD on dialysis days)",
+            notes: currentLang === 'hu'
+              ? "A linezolid ~30%-a távozik hemodialízissel. Bár kezdődózis-módosítás nem szükséges, HD mellett a metabolitok és az anyamolekula felhalmozódása miatt 2–3× gyakoribb a thrombocytopenia! TDM (cél: 2–8 mg/L) és heti 2× vérkép kötelező."
+              : currentLang === 'de'
+              ? "Ca. 30 % werden durch HD entfernt. Keine initiale Dosisreduktion nötig, aber wegen Metabolitenakkumulation unter HD deutlich erhöhtes Thrombozytopenie-Risiko! TDM (Ziel: 2–8 mg/L) und Blutbildkontrollen zwingend."
+              : "Approximately 30% is removed by HD. No initial dose reduction needed, but HD patients accumulate parent drug and metabolites causing 2–3× higher thrombocytopenia risk! Strict TDM (target: 2–8 mg/L) and CBC monitoring required."
+          };
       }
     }
 
@@ -485,6 +575,55 @@ export default function TdmCalculatorView() {
               : currentLang === 'de'
               ? "Die Voriconazol-Clearance durch CRRT ist gering, aber der i.v.-Hilfsstoff SBECD wird durch kontinuierliche Ultrafiltration eliminiert, was die i.v.-Gabe sicherer macht als bei HD. TDM wird dringend empfohlen (Zielbereich: 1,5-5,0 mg/L)."
               : "Voriconazole clearance via CRRT is low, but the IV vehicle SBECD is cleared by continuous ultrafiltration, making IV dosing safer than in HD. TDM is highly recommended (target range: 1.5-5.0 mg/L)."
+          };
+        case 'piperacillin_tazobactam':
+          return {
+            loading: currentLang === 'hu'
+              ? "4.5 g IV (30 perces telítő dózis)"
+              : currentLang === 'de'
+              ? "4,5 g i.v. (30 Min. Ladedosis)"
+              : "4.5 g IV (30-min loading dose)",
+            maintenance: currentLang === 'hu'
+              ? "4.5 g IV (3-4h elnyújtott infúzió)"
+              : currentLang === 'de'
+              ? "4,5 g i.v. (3-4h verlängerte Infusion)"
+              : "4.5 g IV (3-4h extended infusion)",
+            interval: "q6h - q8h",
+            notes: currentLang === 'hu'
+              ? "CRRT mellett számottevő a piperacillin clearance. Súlyos fertőzésekben és magas effluens áramlás mellett 4.5 g q6h–q8h (3–4 órás elnyújtott vagy folyamatos infúzió) javasolt a 100% fT > 4×MIC eléréséhez. TDM cél: 16–64 mg/L."
+              : currentLang === 'de'
+              ? "Unter CRRT besteht eine relevante Clearance. Bei schweren Infektionen wird 4,5 g q6h–q8h (3–4h verlängerte oder kontinuierliche Infusion) empfohlen. TDM-Ziel: 16–64 mg/L."
+              : "Substantial piperacillin clearance occurs during CRRT. For severe infections and high effluent flow, 4.5 g q6h–q8h (3–4h extended or continuous infusion) is recommended to achieve 100% fT > 4×MIC. TDM target: 16–64 mg/L."
+          };
+        case 'meropenem':
+          return {
+            loading: currentLang === 'hu'
+              ? "1000 - 2000 mg IV (30 perces telítő)"
+              : currentLang === 'de'
+              ? "1000 - 2000 mg i.v. (30 Min. Ladedosis)"
+              : "1000 - 2000 mg IV (30-min loading)",
+            maintenance: currentLang === 'hu'
+              ? "1000 mg IV (3h elnyújtott infúzió)"
+              : currentLang === 'de'
+              ? "1000 mg i.v. (3h verlängerte Infusion)"
+              : "1000 mg IV (3h extended infusion)",
+            interval: "q8h - q12h",
+            notes: currentLang === 'hu'
+              ? "A meropenem jelentős mértékben ürül CRRT során (~30–50%). Reziduális diurézis vagy magas ultrafiltrációs ráta mellett 1000 mg q8h szükséges a 100% fT > MIC/4×MIC eléréséhez. TDM cél: 2–16 mg/L."
+              : currentLang === 'de'
+              ? "Meropenem wird während CRRT erheblich eliminiert (~30–50 %). Bei Restdiurese oder hoher Ultrafiltrationsrate sind oft 1000 mg q8h nötig. TDM-Ziel: 2–16 mg/L."
+              : "Meropenem undergoes substantial CRRT clearance (~30–50%). With residual diuresis or high effluent rates, 1000 mg q8h is often required for 100% fT > MIC/4×MIC. TDM target: 2–16 mg/L."
+          };
+        case 'linezolid':
+          return {
+            loading: "600 mg IV / p.o.",
+            maintenance: "600 mg IV / p.o.",
+            interval: currentLang === 'hu' ? "q12h (TDM alapján egyéniesítve)" : currentLang === 'de' ? "q12h (TDM-gesteuert)" : "q12h (guided by TDM)",
+            notes: currentLang === 'hu'
+              ? "CRRT mellett a linezolid PK variabilitása extrém nagy: egyaránt előfordul szubterápiás expozíció és toxikus akkumuláció. TDM javasolt a 3–5. napon (cél völgy: 2–8 mg/L, AUC24: 160–320 mg·h/L)."
+              : currentLang === 'de'
+              ? "Unter CRRT ist die Pharmakokinetik von Linezolid extrem variabel (sowohl Unterdosierung als auch Akkumulation möglich). TDM an Tag 3–5 empfohlen (Ziel-Talspiegel: 2–8 mg/L, AUC24: 160–320 mg·h/L)."
+              : "Linezolid PK variability is high during CRRT, with risks of both underexposure and toxic accumulation. TDM recommended on day 3–5 (target trough: 2–8 mg/L, AUC24: 160–320 mg·h/L)."
           };
       }
     }
@@ -649,6 +788,143 @@ export default function TdmCalculatorView() {
           interval: vInt,
           notes: vNotes
         };
+
+      case 'piperacillin_tazobactam': {
+        const ptLoad = currentLang === 'hu'
+          ? "4.5 g IV (30 perces infúzió, vesefunkciótól függetlenül)"
+          : currentLang === 'de'
+          ? "4,5 g i.v. (30 Min. Infusion, unabhängig von Nierenfunktion)"
+          : "4.5 g IV (30-min infusion, regardless of renal function)";
+        let ptMaint = "4.5 g IV";
+        let ptInt = "q6h";
+        let ptNotes = "";
+
+        if (crcl >= 40) {
+          ptInt = currentLang === 'hu'
+            ? "q6h (vagy 4.5 g q8h 4h elnyújtott infúzió)"
+            : currentLang === 'de'
+            ? "q6h (oder 4,5 g q8h als 4h verlängerte Infusion)"
+            : "q6h (or 4.5 g q8h over 4h extended infusion)";
+          ptNotes = currentLang === 'hu'
+            ? "Normál vagy enyhén csökkent vesefunkció (CrCl ≥ 40 mL/min). Súlyos szepszisben vagy Pseudomonas gyanú esetén 4 órás elnyújtott vagy folyamatos infúzió (13.5–18 g/nap) javasolt a 100% fT > 4×MIC eléréséhez. TDM cél: 16–64 mg/L."
+            : currentLang === 'de'
+            ? "Normale oder leicht eingeschränkte Nierenfunktion (CrCl ≥ 40 ml/min). Bei schwerer Sepsis oder Pseudomonas 4h verlängerte oder kontinuierliche Infusion (13,5–18 g/Tag) empfohlen. TDM-Ziel: 16–64 mg/L."
+            : "Normal or mildly impaired renal function (CrCl ≥ 40 mL/min). In severe sepsis or Pseudomonas, 4h extended or continuous infusion (13.5–18 g/day) is preferred for 100% fT > 4×MIC. TDM target: 16–64 mg/L.";
+        } else if (crcl >= 20) {
+          ptMaint = "4.5 g IV (vagy 2.25 g)";
+          ptInt = currentLang === 'hu' ? "q8h (2.25 g esetén q6h)" : currentLang === 'de' ? "q8h (bei 2,25 g q6h)" : "q8h (or 2.25 g q6h)";
+          ptNotes = currentLang === 'hu'
+            ? "Középsúlyos veseelégtelenség (CrCl 20–39 mL/min). Csökkentett napi adag szükséges a felhalmozódás elkerülésére. TDM ajánlott a 2–3. napon (cél: 16–64 mg/L, neurotoxicitási határ > 150 mg/L)."
+            : currentLang === 'de'
+            ? "Mittelschwere Niereninsuffizienz (CrCl 20–39 ml/min). Dosisanpassung zur Vermeidung einer Akkumulation erforderlich. TDM an Tag 2–3 empfohlen (Ziel: 16–64 mg/L, Neurotoxizität > 150 mg/L)."
+            : "Moderate renal impairment (CrCl 20–39 mL/min). Reduced daily dose required to avoid accumulation. TDM recommended on day 2–3 (target: 16–64 mg/L, neurotoxicity > 150 mg/L).";
+        } else {
+          ptMaint = "4.5 g IV (vagy 2.25 g)";
+          ptInt = currentLang === 'hu' ? "q12h (2.25 g esetén q8h)" : currentLang === 'de' ? "q12h (bei 2,25 g q8h)" : "q12h (or 2.25 g q8h)";
+          ptNotes = currentLang === 'hu'
+            ? "Súlyos veseelégtelenség (CrCl < 20 mL/min). Kifejezett neurotoxicitási veszély (encephalopathia, myoclonus, görcsrohamok) akkumuláció esetén! Szoros TDM kontroll javasolt."
+            : currentLang === 'de'
+            ? "Schwere Niereninsuffizienz (CrCl < 20 ml/min). Hohes Neurotoxizitätsrisiko bei Akkumulation! Engmaschige TDM-Kontrolle empfohlen."
+            : "Severe renal impairment (CrCl < 20 mL/min). Significant risk of neurotoxicity (encephalopathy, myoclonus, seizures) upon accumulation. Close TDM monitoring advised.";
+        }
+
+        return {
+          loading: ptLoad,
+          maintenance: ptMaint,
+          interval: ptInt,
+          notes: ptNotes
+        };
+      }
+
+      case 'meropenem': {
+        const mLoad = currentLang === 'hu'
+          ? "1000 - 2000 mg IV (30 perces telítő dózis)"
+          : currentLang === 'de'
+          ? "1000 - 2000 mg i.v. (30 Min. Ladedosis)"
+          : "1000 - 2000 mg IV (30-min loading dose)";
+        let mMaint = "1000 mg IV";
+        let mInt = "q8h";
+        let mNotes = "";
+
+        if (crcl > 50) {
+          mMaint = currentLang === 'hu' ? "1000 mg IV (meningitis/MDR: 2000 mg)" : currentLang === 'de' ? "1000 mg i.v. (Meningitis/MDR: 2000 mg)" : "1000 mg IV (meningitis/MDR: 2000 mg)";
+          mInt = currentLang === 'hu' ? "q8h (3h elnyújtott infúzió javasolt)" : currentLang === 'de' ? "q8h (3h verlängerte Infusion empfohlen)" : "q8h (3h extended infusion preferred)";
+          mNotes = currentLang === 'hu'
+            ? "Normál vagy enyhén csökkent vesefunkció (CrCl > 50 mL/min). A 3 órás elnyújtott infúzió javítja a 100% fT > MIC/4×MIC célelérést. Augmentált renális clearance (ARC) esetén 2 g q8h és TDM javasolt (cél: 2–16 mg/L)."
+            : currentLang === 'de'
+            ? "Normale bis leicht eingeschränkte Nierenfunktion (CrCl > 50 ml/min). Verlängerte 3h-Infusion verbessert 100% fT > MHK. Bei ARC 2 g q8h und TDM erwägen (Ziel: 2–16 mg/L)."
+            : "Normal or mildly impaired renal function (CrCl > 50 mL/min). Extended 3h infusion improves 100% fT > MIC/4×MIC attainment. In ARC, consider 2 g q8h with TDM (target: 2–16 mg/L).";
+        } else if (crcl >= 26) {
+          mMaint = currentLang === 'hu' ? "1000 mg IV (súlyos/CNS: 2000 mg)" : currentLang === 'de' ? "1000 mg i.v. (schwer/ZNS: 2000 mg)" : "1000 mg IV (severe/CNS: 2000 mg)";
+          mInt = "q12h";
+          mNotes = currentLang === 'hu'
+            ? "Középsúlyos veseelégtelenség (CrCl 26–50 mL/min). Az adagolási időköz 12 órára nyújtandó. Kritikus állapotban TDM javasolt a céltartomány (2–16 mg/L) biztosításához."
+            : currentLang === 'de'
+            ? "Mittelschwere Niereninsuffizienz (CrCl 26–50 ml/min). Intervallverlängerung auf q12h. TDM bei kritisch Kranken zur Sicherung des Zielbereichs (2–16 mg/L) empfohlen."
+            : "Moderate renal impairment (CrCl 26–50 mL/min). Extend interval to q12h. TDM recommended in critically ill patients to ensure target attainment (2–16 mg/L).";
+        } else if (crcl >= 10) {
+          mMaint = currentLang === 'hu' ? "500 mg IV (súlyos/CNS: 1000 mg)" : currentLang === 'de' ? "500 mg i.v. (schwer/ZNS: 1000 mg)" : "500 mg IV (severe/CNS: 1000 mg)";
+          mInt = "q12h";
+          mNotes = currentLang === 'hu'
+            ? "Súlyos veseelégtelenség (CrCl 10–25 mL/min). Dózisfelezés q12h időközzel. Akkumuláció (> 44–64 mg/L) esetén görcsrohamok és encephalopathia léphet fel."
+            : currentLang === 'de'
+            ? "Schwere Niereninsuffizienz (CrCl 10–25 ml/min). Dosis auf die Hälfte reduzieren (q12h). Bei Kumulation (> 44–64 mg/L) drohen Krampfanfälle und Enzephalopathie."
+            : "Severe renal impairment (CrCl 10–25 mL/min). Halve maintenance dose at q12h. Accumulation (> 44–64 mg/L) risks seizures and encephalopathy.";
+        } else {
+          mMaint = currentLang === 'hu' ? "500 mg IV (súlyos: 1000 mg)" : currentLang === 'de' ? "500 mg i.v. (schwer: 1000 mg)" : "500 mg IV (severe: 1000 mg)";
+          mInt = "q24h";
+          mNotes = currentLang === 'hu'
+            ? "Végstádiumú veseelégtelenség (CrCl < 10 mL/min). Napi egyszeri adagolás (q24h), szoros TDM és neurológiai megfigyelés mellett."
+            : currentLang === 'de'
+            ? "Terminale Niereninsuffizienz (CrCl < 10 ml/min). Einmal tägliche Gabe (q24h) unter engmaschiger TDM- und klinischer Kontrolle."
+            : "End-stage renal disease (CrCl < 10 mL/min). Once-daily dosing (q24h) with close TDM and neurological monitoring.";
+        }
+
+        return {
+          loading: mLoad,
+          maintenance: mMaint,
+          interval: mInt,
+          notes: mNotes
+        };
+      }
+
+      case 'linezolid': {
+        const lLoad = currentLang === 'hu'
+          ? "600 mg IV vagy p.o. (100% orális biohasznosulás)"
+          : currentLang === 'de'
+          ? "600 mg i.v. oder p.o. (100 % orale Bioverfügbarkeit)"
+          : "600 mg IV or PO (100% oral bioavailability)";
+        let lMaint = "600 mg IV / p.o.";
+        let lInt = "q12h";
+        let lNotes = "";
+
+        if (crcl >= 30) {
+          lNotes = currentLang === 'hu'
+            ? "Standard dózis (600 mg q12h). 7–10 napon túli kezelésnél, májbetegségben vagy kritikus állapotban TDM javasolt (cél völgy: 2.0–8.0 mg/L, AUC24: 160–320 mg·h/L) a thrombocytopenia megelőzésére."
+            : currentLang === 'de'
+            ? "Standarddosis (600 mg q12h). Bei Therapiedauer > 7–10 Tage, Leberinsuffizienz oder Intensivpatienten TDM empfohlen (Ziel-Talspiegel: 2,0–8,0 mg/L, AUC24: 160–320 mg·h/L) zur Vermeidung von Thrombozytopenie."
+            : "Standard dosing (600 mg q12h). For therapy > 7–10 days, hepatic impairment, or critical illness, TDM is recommended (target trough: 2.0–8.0 mg/L, AUC24: 160–320 mg·h/L) to prevent thrombocytopenia.";
+        } else {
+          lMaint = currentLang === 'hu'
+            ? "600 mg IV / p.o. (TDM alapján csökkenthető 300–450 mg-ra)"
+            : currentLang === 'de'
+            ? "600 mg i.v. / p.o. (TDM-gesteuert ggf. 300–450 mg)"
+            : "600 mg IV / PO (consider 300–450 mg guided by TDM)";
+          lInt = currentLang === 'hu' ? "q12h (szoros TDM mellett)" : currentLang === 'de' ? "q12h (unter engem TDM)" : "q12h (with strict TDM)";
+          lNotes = currentLang === 'hu'
+            ? "FIGYELEM: CrCl < 30 mL/min esetén a gyógyszerleirat nem ír elő kötelező dózismódosítást, DE a gyakorlatban a linezolid és metabolitjai akkumulálódnak, ami 2–3× gyakoribb thrombocytopeniát okoz! Korai TDM (3. napon, cél: 2–8 mg/L) és heti 2× vérkép kötelező."
+            : currentLang === 'de'
+            ? "ACHTUNG: Bei CrCl < 30 ml/min ist formal keine Dosisreduktion vorgeschrieben, jedoch akkumulieren Linezolid und Metaboliten mit 2–3× höherem Thrombozytopenie-Risiko! Frühes TDM (Tag 3, Ziel: 2–8 mg/L) und Blutbildkontrollen zwingend."
+            : "WARNING: Although label dosing is unchanged for CrCl < 30 mL/min, accumulation of linezolid and its metabolites causes a 2–3× higher risk of thrombocytopenia! Early TDM (day 3, target: 2–8 mg/L) and twice-weekly CBC monitoring are essential.";
+        }
+
+        return {
+          loading: lLoad,
+          maintenance: lMaint,
+          interval: lInt,
+          notes: lNotes
+        };
+      }
 
       default:
         return null;
@@ -1423,6 +1699,271 @@ export default function TdmCalculatorView() {
         }
         break;
 
+      case 'piperacillin_tazobactam': {
+        const currentDoseNum = parseFloat(tdm.currentDose) || 4500;
+        const currentIntervalNum = parseFloat(tdm.currentInterval) || 6;
+        const rrtNote = rrt === 'hd' ? ' (HD)' : rrt === 'crrt' ? ' (CRRT)' : '';
+
+        if (val < 16.0) {
+          status = 'sub';
+          interp = currentLang === 'hu'
+            ? `Szubterápiás Piperacillin szint${rrtNote} (${val} mg/L, ESICM/ESCMID céltartomány: 16.0–64.0 mg/L). A völgykoncentráció nem éri el a 100% fT > MIC célt (EUCAST P. aeruginosa breakpoint = 16 mg/L), ami fokozza a terápiás kudarc és rezisztencia-szelekció kockázatát.`
+            : currentLang === 'de'
+            ? `Subtherapeutischer Piperacillin-Spiegel${rrtNote} (${val} mg/L, ESICM/ESCMID-Ziel: 16,0–64,0 mg/L). Das Ziel 100% fT > MHK wird verfehlt (erhöhtes Therapieversagens- und Resistenzrisiko).`
+            : `Subtherapeutic Piperacillin level${rrtNote} (${val} mg/L, ESICM/ESCMID target: 16.0–64.0 mg/L). Fails to maintain 100% fT > MIC for the 16 mg/L breakpoint, increasing clinical failure and resistance risks.`;
+
+          skipDoses = 0;
+          if (rrt === 'hd') {
+            boosterDose = currentLang === 'hu' ? "2.25 g IV egyszeri kiegészítő adag" : currentLang === 'de' ? "2,25 g IV Einmal-Zusatzdosis" : "2.25 g IV single supplemental dose";
+            newDose = currentLang === 'hu' ? "4.5 g (vagy 2.25 g q6h)" : currentLang === 'de' ? "4,5 g (oder 2,25 g q6h)" : "4.5 g (or 2.25 g q6h)";
+            newInterval = currentLang === 'hu' ? "q8h (HD után +2.25 g pótlás)" : currentLang === 'de' ? "q8h (+2,25 g nach HD)" : "q8h (+2.25 g post-HD)";
+          } else {
+            const targetRatio = Math.min(2.0, 32 / Math.max(4, val));
+            const nextDaily = Math.min(18000, Math.round((currentDoseNum * (24 / currentIntervalNum) * targetRatio) / 2250) * 2250);
+            const q6hDose = Math.min(4500, Math.max(2250, Math.round(nextDaily / 4 / 1125) * 1125));
+            newDose = currentIntervalNum >= 8
+              ? (currentLang === 'hu' ? "4.5 g (4h elnyújtott infúzió)" : currentLang === 'de' ? "4,5 g (4h verlängerte Infusion)" : "4.5 g (4h extended infusion)")
+              : `${q6hDose} mg`;
+            newInterval = currentIntervalNum > 6
+              ? (currentLang === 'hu' ? "q6h (vagy 13.5–18 g/24h folyamatos infúzió)" : currentLang === 'de' ? "q6h (oder 13,5–18 g/24h Dauerinfusion)" : "q6h (or 13.5–18 g/24h continuous infusion)")
+              : (currentLang === 'hu' ? "18 g/24h folyamatos infúzió (CI)" : currentLang === 'de' ? "18 g/24h Dauerinfusion (CI)" : "18 g/24h continuous infusion (CI)");
+          }
+          act = currentLang === 'hu'
+            ? `Dózis kihagyása NEM javasolt. A 100% fT > MIC eléréséhez váltson 4 órás elnyújtott infúzióra (EI) vagy folyamatos infúzióra (CI), illetve sűrítse az adagolást (${newInterval}). Kontroll TDM 24–48 óra múlva.`
+            : currentLang === 'de'
+            ? `Kein Auslassen. Zur Erreichung von 100% fT > MHK auf eine verlängerte (4h) oder kontinuierliche Infusion umstellen bzw. Intervall verkürzen (${newInterval}). TDM-Kontrolle in 24–48h.`
+            : `Do not skip doses. Switch to 4-hour extended infusion (EI) or continuous infusion (CI) and/or shorten dosing interval (${newInterval}) to achieve 100% fT > MIC. Recheck TDM in 24–48h.`;
+        } else if (val <= 64.0) {
+          status = 'therapeutic';
+          interp = currentLang === 'hu'
+            ? `Optimális terápiás Piperacillin expozíció${rrtNote} (${val} mg/L; ESICM céltartomány: 16.0–64.0 mg/L). Biztosítja a 100% fT > 1–4×MIC baktericid célt biztonságos neurotoxicitási profil mellett.`
+            : currentLang === 'de'
+            ? `Optimaler therapeutischer Piperacillin-Spiegel${rrtNote} (${val} mg/L; ESICM-Ziel: 16,0–64,0 mg/L). Erreicht sicher 100% fT > 1–4×MHK ohne Akkumulationsrisiko.`
+            : `Optimal therapeutic Piperacillin exposure${rrtNote} (${val} mg/L; ESICM target: 16.0–64.0 mg/L). Reliably achieves 100% fT > 1–4×MIC with a safe neurological profile.`;
+
+          skipDoses = 0;
+          newDose = `${tdm.currentDose} mg`;
+          newInterval = rrt === 'hd'
+            ? (currentLang === 'hu' ? "q8h - q12h (+ HD után)" : currentLang === 'de' ? "q8h - q12h (+ nach HD)" : "q8h - q12h (+ post-HD)")
+            : `q${tdm.currentInterval}h`;
+          act = currentLang === 'hu'
+            ? "Az aktuális adagolás változatlanul folytatható. A vesefunkció változása esetén (különösen AKI vagy ARC) ismételt TDM javasolt."
+            : currentLang === 'de'
+            ? "Aktuelle Dosierung unverändert fortsetzen. Bei Veränderung der Nierenfunktion (AKI oder ARC) TDM wiederholen."
+            : "Continue current regimen unchanged. Repeat TDM if renal function changes significantly (AKI or ARC).";
+        } else {
+          status = 'toxic';
+          const isSevereNeuro = val > 150.0;
+          interp = currentLang === 'hu'
+            ? `${isSevereNeuro ? 'KRITIKUS NEUROTOXICITÁSI VESZÉLY' : 'SZUPRATERÁPIÁS AKKUMULÁCIÓ'}${rrtNote}: A mért Piperacillin szint (${val} mg/L) meghaladja a 64 mg/L-es céltartományt${isSevereNeuro ? ' és átlépte a 150–157 mg/L-es neurotoxicitási küszöböt (encephalopathia, myoclonus, görcsrohamok veszélye)!' : ' (150 mg/L felett súlyos neurotoxicitás alakul ki).'}`
+            : currentLang === 'de'
+            ? `${isSevereNeuro ? 'AKUTES NEUROTOXIZITÄTSRISIKO' : 'SUPRATHERAPEUTISCHE KUMULATION'}${rrtNote}: Der gemessene Piperacillin-Spiegel (${val} mg/L) überschreitet den Zielbereich (16–64 mg/L)${isSevereNeuro ? ' und liegt über der Neurotoxizitätsschwelle von 150–157 mg/L!' : '.'}`
+            : `${isSevereNeuro ? 'CRITICAL NEUROTOXICITY RISK' : 'SUPRATHERAPEUTIC ACCUMULATION'}${rrtNote}: Measured Piperacillin level (${val} mg/L) exceeds the 16–64 mg/L target${isSevereNeuro ? ' and crosses the > 150–157 mg/L neurotoxicity threshold (encephalopathy, myoclonus, seizures)!' : ' (neurotoxicity escalates sharply > 150 mg/L).'}`;
+
+          skipDoses = isSevereNeuro ? 1 : 0;
+          const targetRatio = 40 / Math.max(64, val);
+          const nextDaily = Math.max(4500, Math.round((currentDoseNum * (24 / currentIntervalNum) * targetRatio) / 2250) * 2250);
+          newDose = nextDaily <= 6750 ? "2250 mg" : "4500 mg";
+          newInterval = rrt === 'hd' ? "q12h" : nextDaily <= 6750 ? "q8h" : nextDaily <= 9000 ? "q12h" : "q8h";
+          act = isSevereNeuro
+            ? (currentLang === 'hu'
+                ? `Azonnal hagyjon ki 1 dózist (6–12 óra szünet), figyelje a neurológiai státuszt (myoclonus, zavartság), majd csökkentse a fenntartó adagot (${newDose} ${newInterval})!`
+                : currentLang === 'de'
+                ? `Sofort 1 Dosis auslassen (6–12h Pause), neurologischen Status überwachen und Erhaltungsdosis reduzieren (${newDose} ${newInterval})!`
+                : `Immediately withhold 1 dose (6–12h pause), monitor for neurotoxicity, and resume at a reduced maintenance dose (${newDose} ${newInterval})!`)
+            : (currentLang === 'hu'
+                ? `Dóziscsökkentés javasolt a felesleges akkumuláció és a neurotoxicitás megelőzésére: módosítson ${newDose} ${newInterval} sémára (cél: 16–64 mg/L).`
+                : currentLang === 'de'
+                ? `Dosisreduktion empfohlen zur Vermeidung von Akkumulation und Neurotoxizität: auf ${newDose} ${newInterval} anpassen (Ziel: 16–64 mg/L).`
+                : `Dose reduction recommended to prevent accumulation and neurotoxicity: adjust to ${newDose} ${newInterval} (target: 16–64 mg/L).`);
+        }
+        break;
+      }
+
+      case 'meropenem': {
+        const currentDoseNum = parseFloat(tdm.currentDose) || 1000;
+        const currentIntervalNum = parseFloat(tdm.currentInterval) || 8;
+        const rrtNote = rrt === 'hd' ? ' (HD)' : rrt === 'crrt' ? ' (CRRT)' : '';
+
+        if (val < 2.0) {
+          status = 'sub';
+          interp = currentLang === 'hu'
+            ? `Szubterápiás Meropenem szint${rrtNote} (${val} mg/L, céltartomány: 2.0–16.0 mg/L). Nem biztosítja a 100% fT > MIC célt még az EUCAST 2 mg/L határértékű kórokozók ellen sem; magas a mikrobiológiai kudarc és karbapenem-rezisztencia kialakulásának kockázata.`
+            : currentLang === 'de'
+            ? `Subtherapeutischer Meropenem-Spiegel${rrtNote} (${val} mg/L, Zielbereich: 2,0–16,0 mg/L). Das Ziel 100% fT > MHK wird nicht erreicht; hohes Risiko für Therapieversagen.`
+            : `Subtherapeutic Meropenem level${rrtNote} (${val} mg/L, target: 2.0–16.0 mg/L). Fails to achieve 100% fT > MIC even at the 2 mg/L breakpoint, risking treatment failure and resistance.`;
+
+          skipDoses = 0;
+          if (rrt === 'hd') {
+            boosterDose = currentLang === 'hu' ? "500 - 1000 mg IV egyszer" : currentLang === 'de' ? "500 - 1000 mg IV einmalig" : "500 - 1000 mg IV once";
+            newDose = "1000 mg";
+            newInterval = currentLang === 'hu' ? "q24h (HD után) vagy q12h" : currentLang === 'de' ? "q24h (nach HD) oder q12h" : "q24h (post-HD) or q12h";
+          } else {
+            const suggestedDose = Math.min(2000, Math.max(1000, Math.round((currentDoseNum * 1.5) / 500) * 500));
+            newDose = currentLang === 'hu'
+              ? `${suggestedDose} mg (3h elnyújtott infúzió)`
+              : currentLang === 'de'
+              ? `${suggestedDose} mg (3h verlängerte Infusion)`
+              : `${suggestedDose} mg (3h extended infusion)`;
+            newInterval = currentIntervalNum > 8
+              ? "q8h"
+              : (currentLang === 'hu' ? "q6h - q8h (vagy folyamatos infúzió)" : currentLang === 'de' ? "q6h - q8h (oder Dauerinfusion)" : "q6h - q8h (or continuous infusion)");
+          }
+          act = currentLang === 'hu'
+            ? `Dózis kihagyása NEM javasolt. Emelje a dózist és/vagy adja 3 órás elnyújtott infúzióban (${newDose} ${newInterval}) a 100% fT > MIC/4×MIC eléréséhez! Kontroll TDM 24–48 óra múlva.`
+            : currentLang === 'de'
+            ? `Kein Auslassen. Dosis anheben und/oder als 3h verlängerte Infusion verabreichen (${newDose} ${newInterval}), um 100% fT > MHK zu erreichen. TDM-Kontrolle in 24–48h.`
+            : `Do not skip doses. Increase dose and/or administer as a 3-hour extended infusion (${newDose} ${newInterval}) to achieve 100% fT > MIC/4×MIC. Recheck TDM in 24–48h.`;
+        } else if (val <= 16.0) {
+          status = 'therapeutic';
+          interp = currentLang === 'hu'
+            ? `Optimális terápiás Meropenem szint${rrtNote} (${val} mg/L; céltartomány: 2.0–16.0 mg/L). ${val >= 8.0 ? 'Eléri az intenzív terápiás 100% fT > 4×MIC célt is.' : 'Biztosítja a 100% fT > MIC célt (MIC ≤ 2 mg/L); súlyos MDR/Pseudomonas fertőzésben 8–16 mg/L eléréséhez 3h elnyújtott infúzió előnyös lehet.'}`
+            : currentLang === 'de'
+            ? `Optimaler therapeutischer Meropenem-Spiegel${rrtNote} (${val} mg/L; Ziel: 2,0–16,0 mg/L). Sicheres Erreichen von 100% fT > MHK ohne Toxizitätsrisiko.`
+            : `Optimal therapeutic Meropenem level${rrtNote} (${val} mg/L; target: 2.0–16.0 mg/L). Achieves 100% fT > MIC safely${val >= 8.0 ? ' (including aggressive 4×MIC ICU target).' : '.'}`;
+
+          skipDoses = 0;
+          newDose = `${tdm.currentDose} mg`;
+          newInterval = rrt === 'hd'
+            ? (currentLang === 'hu' ? "q24h (HD után)" : currentLang === 'de' ? "q24h (nach HD)" : "q24h (post-HD)")
+            : `q${tdm.currentInterval}h`;
+          act = currentLang === 'hu'
+            ? "Az adagolás változatlanul folytatható. Vesefunkció változásakor vagy új mikrobiológiai MIC adat esetén kontroll TDM."
+            : currentLang === 'de'
+            ? "Aktuelle Dosierung unverändert fortsetzen. Bei Veränderung der Nierenfunktion TDM wiederholen."
+            : "Continue current regimen unchanged. Repeat TDM if renal function changes or MIC data dictates.";
+        } else {
+          status = 'toxic';
+          const isSevereTox = val > 44.0;
+          interp = currentLang === 'hu'
+            ? `${isSevereTox ? 'MAGAS NEURO- ÉS NEFROTOXICITÁSI VESZÉLY' : 'SZUPRATERÁPIÁS AKKUMULÁCIÓ'}${rrtNote}: A mért Meropenem szint (${val} mg/L) meghaladja a 16 mg/L-es céltartományt${isSevereTox ? ' és a 44–64 mg/L-es toxicitási küszöböt (görcsrohamok, encephalopathia és vesekárosodás veszélye)!' : ' (44–64 mg/L felett görcsrohamok és nefrotoxicitás léphet fel).'}`
+            : currentLang === 'de'
+            ? `${isSevereTox ? 'HOHES NEURO- & NEPHROTOXIZITÄTSRISIKO' : 'SUPRATHERAPEUTISCHE KUMULATION'}${rrtNote}: Der gemessene Meropenem-Spiegel (${val} mg/L) überschreitet den Zielbereich (2–16 mg/L)${isSevereTox ? ' und die Toxizitätsschwelle von 44–64 mg/L (Krampfanfälle, Enzephalopathie)!' : '.'}`
+            : `${isSevereTox ? 'HIGH NEURO- & NEPHROTOXICITY RISK' : 'SUPRATHERAPEUTIC ACCUMULATION'}${rrtNote}: Measured Meropenem level (${val} mg/L) exceeds the 2–16 mg/L target${isSevereTox ? ' and the 44–64 mg/L toxicity threshold (high risk of seizures, encephalopathy, and AKI)!' : ' (neurotoxicity/nephrotoxicity escalates > 44–64 mg/L).'}`;
+
+          skipDoses = isSevereTox ? 1 : 0;
+          const targetRatio = 10 / Math.max(16, val);
+          const suggestedDose = Math.max(500, Math.round((currentDoseNum * targetRatio) / 500) * 500);
+          newDose = `${suggestedDose} mg`;
+          newInterval = rrt === 'hd'
+            ? (currentLang === 'hu' ? "q24h - q48h (HD után)" : currentLang === 'de' ? "q24h - q48h (nach HD)" : "q24h - q48h (post-HD)")
+            : currentIntervalNum <= 8 ? "q12h" : "q24h";
+          act = isSevereTox
+            ? (currentLang === 'hu'
+                ? `Hagyjon ki 1 dózist! Mérje újra a szérumszintet, és csak 16 mg/L alatti értéknél folytassa csökkentett adaggal (${newDose} ${newInterval}). Ellenőrizze a vesefunkciót és a neurológiai tüneteket!`
+                : currentLang === 'de'
+                ? `1 Dosis auslassen! Spiegel nachmessen und erst bei < 16 mg/L mit reduzierter Dosis fortsetzen (${newDose} ${newInterval}). Nierenfunktion und Neurologie überwachen!`
+                : `Withhold 1 dose! Recheck level and resume at reduced dose (${newDose} ${newInterval}) once < 16 mg/L. Monitor renal function and neurological status!`)
+            : (currentLang === 'hu'
+                ? `Csökkentse a napi dózist a felesleges akkumuláció elkerüléséhez: javasolt ${newDose} ${newInterval} (cél: 2–16 mg/L).`
+                : currentLang === 'de'
+                ? `Tagesdosis reduzieren zur Vermeidung unnötiger Kumulation: empfohlen ${newDose} ${newInterval} (Ziel: 2–16 mg/L).`
+                : `Reduce daily dose to avoid unnecessary accumulation: adjust to ${newDose} ${newInterval} (target: 2–16 mg/L).`);
+        }
+        break;
+      }
+
+      case 'linezolid': {
+        const currentDoseNum = parseFloat(tdm.currentDose) || 600;
+        const currentIntervalNum = parseFloat(tdm.currentInterval) || 12;
+        const ptWeight = parseFloat(tdm.weight) || parseFloat(patient.weight) || 75;
+        const rrtNote = rrt === 'hd' ? ' (HD)' : rrt === 'crrt' ? ' (CRRT)' : '';
+
+        // 1-compartment PK / Sawchuk-Zaske AUC24 calculation for Linezolid (Vd ~ 0.65 L/kg)
+        if (val > 0 && currentDoseNum > 0 && currentIntervalNum > 0) {
+          const vdPop = 0.65 * ptWeight;
+          if (!isNaN(peakVal) && peakVal > val && peakVal > 0) {
+            const deltaT = Math.max(1.0, currentIntervalNum - 1.0);
+            const ke = Math.log(peakVal / Math.max(0.1, val)) / deltaT;
+            const cMaxEst = peakVal * Math.exp(ke * 0.5);
+            let vdEst = (currentDoseNum * (1 - Math.exp(-ke * 1.0))) / (1.0 * ke * Math.max(1, cMaxEst - val * Math.exp(-ke * 1.0)));
+            if (isNaN(vdEst) || vdEst < 0.35 * ptWeight || vdEst > 1.1 * ptWeight) {
+              vdEst = vdPop;
+            }
+            const cl = Math.max(0.8, ke * vdEst);
+            const dailyDose = currentDoseNum * (24 / currentIntervalNum);
+            estimatedAuc24 = Math.round(dailyDose / cl);
+          } else {
+            const peakEst = val + (currentDoseNum / vdPop);
+            const deltaT = Math.max(1.0, currentIntervalNum - 1.0);
+            const ke = Math.log(peakEst / Math.max(0.1, val)) / deltaT;
+            const cl = Math.max(0.8, ke * vdPop);
+            const dailyDose = currentDoseNum * (24 / currentIntervalNum);
+            estimatedAuc24 = Math.round(dailyDose / cl);
+          }
+        }
+
+        const isAucToxic = estimatedAuc24 !== undefined && estimatedAuc24 > 320;
+        const isTroughToxic = val > 8.0;
+        const isAucSub = estimatedAuc24 !== undefined && estimatedAuc24 < 160;
+        const isTroughSub = val < 2.0;
+
+        if (isTroughToxic || isAucToxic) {
+          status = 'toxic';
+          interp = currentLang === 'hu'
+            ? `TOXIKUS Linezolid expozíció${rrtNote} (Mért völgy: ${val} mg/L [cél: 2.0–8.0 mg/L], becsült AUC24: ${estimatedAuc24 ?? 'N/A'} mg·h/L [cél: 160–320 mg·h/L]). Tartósan > 8 mg/L völgykoncentráció (vagy AUC24 > 320 mg·h/L) esetén drasztikusan nő a thrombocytopenia, anaemia és mitochondriális neuropathia veszélye!`
+            : currentLang === 'de'
+            ? `TOXISCHE Linezolid-Exposition${rrtNote} (Talspiegel: ${val} mg/L [Ziel: 2,0–8,0 mg/L], geschätzte AUC24: ${estimatedAuc24 ?? 'N/A'} mg·h/L [Ziel: 160–320 mg·h/L]). Deutlich erhöhtes Risiko für Thrombozytopenie, Anämie und Neuropathie!`
+            : `TOXIC Linezolid exposure${rrtNote} (Trough: ${val} mg/L [target: 2.0–8.0 mg/L], estimated AUC24: ${estimatedAuc24 ?? 'N/A'} mg·h/L [target: 160–320 mg·h/L]). Persistently elevated levels strongly drive thrombocytopenia, anemia, and neuropathy!`;
+
+          skipDoses = val > 12.0 || (estimatedAuc24 !== undefined && estimatedAuc24 > 400) ? 1 : 0;
+          const targetRatio = 5.0 / Math.max(8.0, val);
+          const nextDaily = Math.max(300, Math.round((currentDoseNum * (24 / currentIntervalNum) * targetRatio) / 150) * 150);
+          if (nextDaily <= 600) {
+            newDose = currentLang === 'hu' ? "300 mg (vagy 600 mg q24h)" : currentLang === 'de' ? "300 mg (oder 600 mg q24h)" : "300 mg (or 600 mg q24h)";
+            newInterval = currentLang === 'hu' ? "q12h (300 mg) vagy q24h (600 mg)" : currentLang === 'de' ? "q12h (300 mg) oder q24h (600 mg)" : "q12h (300 mg) or q24h (600 mg)";
+          } else {
+            newDose = "450 mg";
+            newInterval = "q12h";
+          }
+          act = currentLang === 'hu'
+            ? `${skipDoses > 0 ? 'Hagyjon ki 1 dózist (24h szünet), majd csökkentse' : 'Csökkentse'} a fenntartó adagot (${newDose} / ${newInterval}) a 2.0–8.0 mg/L céltartomány eléréséhez. Azonnal és heti 2–3× ellenőrizze a vérképet (thrombocyta, Hb) és a laktátot!`
+            : currentLang === 'de'
+            ? `${skipDoses > 0 ? '1 Dosis auslassen, dann Erhaltungsdosis reduzieren' : 'Erhaltungsdosis reduzieren'} (${newDose} / ${newInterval}), um den Zielbereich (2,0–8,0 mg/L) zu erreichen. Blutbild (Thrombozyten, Hb) 2–3×/Woche kontrollieren!`
+            : `${skipDoses > 0 ? 'Skip 1 dose, then reduce' : 'Reduce'} maintenance dosing (${newDose} / ${newInterval}) to achieve the 2.0–8.0 mg/L target window. Monitor CBC (platelets, Hb) 2–3× weekly!`;
+        } else if (isTroughSub || isAucSub) {
+          status = 'sub';
+          interp = currentLang === 'hu'
+            ? `Szubterápiás Linezolid szint${rrtNote} (Mért völgy: ${val} mg/L [cél: 2.0–8.0 mg/L], becsült AUC24: ${estimatedAuc24 ?? 'N/A'} mg·h/L [cél: 160–320 mg·h/L]). Gyakran előfordul augmentált renális clearance (ARC), súlyos obezitás vagy CRRT esetén; alacsony expozíció mellett terápiás kudarc és rezisztencia léphet fel.`
+            : currentLang === 'de'
+            ? `Subtherapeutische Linezolid-Exposition${rrtNote} (Talspiegel: ${val} mg/L [Ziel: 2,0–8,0 mg/L], geschätzte AUC24: ${estimatedAuc24 ?? 'N/A'} mg·h/L [Ziel: 160–320 mg·h/L]). Risiko für Therapieversagen (z. B. bei ARC, Adipositas oder CRRT).`
+            : `Subtherapeutic Linezolid exposure${rrtNote} (Trough: ${val} mg/L [target: 2.0–8.0 mg/L], estimated AUC24: ${estimatedAuc24 ?? 'N/A'} mg·h/L [target: 160–320 mg·h/L]). Common in ARC, obesity, or CRRT; risks microbiological failure.`;
+
+          skipDoses = 0;
+          boosterDose = val < 1.0
+            ? (currentLang === 'hu' ? "600 mg IV egyszeri kiegészítő adag" : currentLang === 'de' ? "600 mg IV Einmal-Zusatzdosis" : "600 mg IV single supplemental dose")
+            : undefined;
+          newDose = currentLang === 'hu' ? "600 mg (vagy 900 mg q12h)" : currentLang === 'de' ? "600 mg (oder 900 mg q12h)" : "600 mg (or 900 mg q12h)";
+          newInterval = currentIntervalNum >= 12
+            ? (currentLang === 'hu' ? "q8h (1800 mg/nap)" : currentLang === 'de' ? "q8h (1800 mg/Tag)" : "q8h (1800 mg/day)")
+            : (currentLang === 'hu' ? "q8h (vagy folyamatos infúzió)" : currentLang === 'de' ? "q8h (oder Dauerinfusion)" : "q8h (or continuous infusion)");
+          act = currentLang === 'hu'
+            ? `Dózis kihagyása NEM javasolt. Növelje a napi összdózist 1800 mg/nap-ra (600 mg q8h) vagy váltson folyamatos infúzióra (1200–1800 mg/24h) a cél eléréséhez. Kontroll TDM és vérkép 3 nap múlva!`
+            : currentLang === 'de'
+            ? `Kein Auslassen. Tagesdosis auf 1800 mg/Tag erhöhen (600 mg q8h) oder kontinuierliche Infusion erwägen. TDM- und Blutbildkontrolle in 3 Tagen!`
+            : `Do not skip doses. Increase daily dose to 1800 mg/day (600 mg q8h) or consider continuous infusion to reach target exposure. Recheck TDM and CBC in 3 days!`;
+        } else {
+          status = 'therapeutic';
+          interp = currentLang === 'hu'
+            ? `Optimális terápiás Linezolid expozíció${rrtNote} (Mért völgy: ${val} mg/L [cél: 2.0–8.0 mg/L], becsült AUC24: ~${estimatedAuc24} mg·h/L [cél: 160–320 mg·h/L, AUC24/MIC ~${Math.round((estimatedAuc24 || 220) / 2)} MIC=2 esetén]). Maximális hatékonyság biztonságos hematológiai profillal.`
+            : currentLang === 'de'
+            ? `Optimaler therapeutischer Linezolid-Bereich${rrtNote} (Talspiegel: ${val} mg/L [Ziel: 2,0–8,0 mg/L], geschätzte AUC24: ~${estimatedAuc24} mg·h/L [Ziel: 160–320 mg·h/L]). Hohe Wirksamkeit bei sicherem Hämatotoxizitätsprofil.`
+            : `Optimal therapeutic Linezolid exposure${rrtNote} (Trough: ${val} mg/L [target: 2.0–8.0 mg/L], estimated AUC24: ~${estimatedAuc24} mg·h/L [target: 160–320 mg·h/L]). Effective exposure with minimized hematologic toxicity.`;
+
+          skipDoses = 0;
+          newDose = `${tdm.currentDose} mg`;
+          newInterval = rrt === 'hd'
+            ? (currentLang === 'hu' ? "q12h (HD napokon dialízis után)" : currentLang === 'de' ? "q12h (an HD-Tagen nach Dialyse)" : "q12h (post-dialysis on HD days)")
+            : `q${tdm.currentInterval}h`;
+          act = currentLang === 'hu'
+            ? "Folytassa a kezelést változatlan dózissal és időközzel. 10 napon túli terápia esetén heti 1–2× vérkép (thrombocyta) és ismételt TDM javasolt."
+            : currentLang === 'de'
+            ? "Therapie unverändert fortsetzen. Bei Therapiedauer > 10 Tage 1–2×/Woche Blutbild und erneutes TDM kontrollieren."
+            : "Continue current regimen unchanged. If therapy exceeds 10 days, monitor CBC (platelets) 1–2× weekly and repeat TDM.";
+        }
+        break;
+      }
+
       default:
         break;
     }
@@ -1629,7 +2170,15 @@ export default function TdmCalculatorView() {
                 {lt.select_drug}
               </h3>
               <div className="grid grid-cols-2 gap-2">
-                {(['vancomycin', 'gentamicin', 'amikacin', 'voriconazole'] as const).map((d) => (
+                {([
+                  'vancomycin',
+                  'gentamicin',
+                  'amikacin',
+                  'piperacillin_tazobactam',
+                  'meropenem',
+                  'linezolid',
+                  'voriconazole'
+                ] as const).map((d) => (
                   <button
                     key={d}
                     onClick={() => setSelectedInitialDrug(d)}
@@ -1639,7 +2188,7 @@ export default function TdmCalculatorView() {
                         : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
                     }`}
                   >
-                    <span className="capitalize">{d}</span>
+                    <span>{getDrugDisplayName(d)}</span>
                   </button>
                 ))}
               </div>
@@ -1687,8 +2236,8 @@ export default function TdmCalculatorView() {
                 {initialSuggestions && (
                   <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-4">
                     <div className="border-b border-slate-100 pb-3">
-                      <h4 className="text-sm font-extrabold text-slate-800 capitalize">
-                        {selectedInitialDrug} {currentLang === 'hu' ? 'kezdő dózisterv' : 'initial dosing plan'}
+                      <h4 className="text-sm font-extrabold text-slate-800">
+                        {getDrugDisplayName(selectedInitialDrug)} {currentLang === 'hu' ? 'kezdő dózisterv' : currentLang === 'de' ? 'Initialdosis-Plan' : 'initial dosing plan'}
                       </h4>
                     </div>
 
@@ -1751,7 +2300,7 @@ export default function TdmCalculatorView() {
               <select
                 value={tdm.drugId}
                 onChange={(e) => {
-                  const newDrug = e.target.value as any;
+                  const newDrug = e.target.value as TdmDrugId;
                   let newDose = tdm.currentDose;
                   let newInt = tdm.currentInterval;
                   let newTrough = tdm.measuredTrough;
@@ -1771,6 +2320,18 @@ export default function TdmCalculatorView() {
                     newDose = '200';
                     newInt = '12';
                     newTrough = '2.5';
+                  } else if (newDrug === 'piperacillin_tazobactam' && tdm.drugId !== 'piperacillin_tazobactam') {
+                    newDose = '4500';
+                    newInt = '6';
+                    newTrough = '32.0';
+                  } else if (newDrug === 'meropenem' && tdm.drugId !== 'meropenem') {
+                    newDose = '1000';
+                    newInt = '8';
+                    newTrough = '8.0';
+                  } else if (newDrug === 'linezolid' && tdm.drugId !== 'linezolid') {
+                    newDose = '600';
+                    newInt = '12';
+                    newTrough = '4.5';
                   }
                   setTdm({
                     ...tdm,
@@ -1780,12 +2341,16 @@ export default function TdmCalculatorView() {
                     measuredTrough: newTrough,
                     measuredPeak: ''
                   });
+                  setTdmResult(null);
                 }}
                 className="w-full border border-slate-200 rounded-lg p-2 text-xs focus:ring-1 focus:ring-blue-500 outline-none bg-white font-bold text-slate-700"
               >
                 <option value="vancomycin">Vancomycin</option>
                 <option value="gentamicin">Gentamicin</option>
                 <option value="amikacin">Amikacin</option>
+                <option value="piperacillin_tazobactam">Piperacillin / Tazobactam</option>
+                <option value="meropenem">Meropenem</option>
+                <option value="linezolid">Linezolid</option>
                 <option value="voriconazole">Voriconazole</option>
               </select>
             </div>
@@ -1836,21 +2401,26 @@ export default function TdmCalculatorView() {
                 onChange={(e) => setTdm({ ...tdm, currentInterval: e.target.value })}
                 className="w-full border border-slate-200 rounded-lg p-2 text-xs focus:ring-1 focus:ring-blue-500 outline-none bg-white font-semibold"
               >
-                <option value="8">q8h (8 óránként)</option>
-                <option value="12">q12h (12 óránként)</option>
-                <option value="24">q24h (24 óránként)</option>
-                <option value="36">q36h (36 óránként)</option>
-                <option value="48">q48h (48 óránként)</option>
+                <option value="6">q6h ({currentLang === 'hu' ? '6 óránként' : currentLang === 'de' ? 'alle 6 Std.' : 'every 6h'})</option>
+                <option value="8">q8h ({currentLang === 'hu' ? '8 óránként' : currentLang === 'de' ? 'alle 8 Std.' : 'every 8h'})</option>
+                <option value="12">q12h ({currentLang === 'hu' ? '12 óránként' : currentLang === 'de' ? 'alle 12 Std.' : 'every 12h'})</option>
+                <option value="24">q24h ({currentLang === 'hu' ? '24 óránként / foly. inf.' : currentLang === 'de' ? 'alle 24 Std. / Dauerinf.' : 'every 24h / cont. inf.'})</option>
+                <option value="36">q36h ({currentLang === 'hu' ? '36 óránként' : currentLang === 'de' ? 'alle 36 Std.' : 'every 36h'})</option>
+                <option value="48">q48h ({currentLang === 'hu' ? '48 óránként' : currentLang === 'de' ? 'alle 48 Std.' : 'every 48h'})</option>
               </select>
             </div>
 
             {/* Measured Trough */}
             <div>
-              <div className="flex justify-between items-center mb-1">
+              <div className="flex justify-between items-center mb-1 gap-2">
                 <label className="text-[11px] font-semibold text-slate-500">{lt.measured_trough}</label>
-                {(tdm.drugId === 'gentamicin' || tdm.drugId === 'amikacin') && (
-                  <span className="text-[10px] text-blue-600 font-bold">
-                    {tdm.drugId === 'gentamicin' ? 'IDSA 2026: < 1.0 mg/L' : 'IDSA 2026: < 5.0 mg/L'}
+                {(tdm.drugId === 'gentamicin' || tdm.drugId === 'amikacin' || tdm.drugId === 'piperacillin_tazobactam' || tdm.drugId === 'meropenem' || tdm.drugId === 'linezolid') && (
+                  <span className="text-[10px] text-blue-600 font-bold shrink-0">
+                    {tdm.drugId === 'gentamicin' && 'IDSA 2026: < 1.0 mg/L'}
+                    {tdm.drugId === 'amikacin' && 'IDSA 2026: < 5.0 mg/L'}
+                    {tdm.drugId === 'piperacillin_tazobactam' && 'ESICM: 16–64 mg/L'}
+                    {tdm.drugId === 'meropenem' && 'ESICM: 2–16 mg/L'}
+                    {tdm.drugId === 'linezolid' && (currentLang === 'hu' ? 'Cél: 2.0–8.0 mg/L' : currentLang === 'de' ? 'Ziel: 2,0–8,0 mg/L' : 'Target: 2.0–8.0 mg/L')}
                   </span>
                 )}
               </div>
@@ -1864,13 +2434,13 @@ export default function TdmCalculatorView() {
               />
             </div>
 
-            {/* Measured Peak (only for aminoglycosides) */}
-            {(tdm.drugId === 'gentamicin' || tdm.drugId === 'amikacin') && (
+            {/* Measured Peak (optional for aminoglycosides and linezolid) */}
+            {(tdm.drugId === 'gentamicin' || tdm.drugId === 'amikacin' || tdm.drugId === 'linezolid') && (
               <div>
                 <div className="flex justify-between items-center mb-1">
                   <label className="text-[11px] font-semibold text-slate-500">{lt.measured_peak}</label>
                   <span className="text-[10px] text-slate-400 font-medium">
-                    {currentLang === 'hu' ? '30-60 perccel az infúzió után' : '30-60 min post-infusion'}
+                    {currentLang === 'hu' ? '30-60 perccel az infúzió után' : currentLang === 'de' ? '30-60 Min. nach Infusion' : '30-60 min post-infusion'}
                   </span>
                 </div>
                 <input
@@ -1879,7 +2449,7 @@ export default function TdmCalculatorView() {
                   value={tdm.measuredPeak}
                   onChange={(e) => setTdm({ ...tdm, measuredPeak: e.target.value })}
                   className="w-full border border-slate-200 rounded-lg p-2 text-xs focus:ring-1 focus:ring-blue-500 outline-none bg-white font-semibold"
-                  placeholder={tdm.drugId === 'gentamicin' ? 'e.g. 18' : 'e.g. 55'}
+                  placeholder={tdm.drugId === 'gentamicin' ? 'e.g. 18' : tdm.drugId === 'amikacin' ? 'e.g. 55' : 'e.g. 15'}
                 />
               </div>
             )}
@@ -1925,6 +2495,27 @@ export default function TdmCalculatorView() {
                           : 'Trough < 5.0 mg/L (IDSA 2026 target: AUC24 200–300 mg·h/L)'
                       )}
                       {tdm.drugId === 'voriconazole' && '1.5 - 5.0 mg/L'}
+                      {tdm.drugId === 'piperacillin_tazobactam' && (
+                        currentLang === 'hu'
+                          ? '16.0 - 64.0 mg/L (100% fT > 1–4×MIC; neurotox. > 150 mg/L)'
+                          : currentLang === 'de'
+                          ? '16,0 - 64,0 mg/L (100% fT > 1–4×MHK; Neurotox. > 150 mg/L)'
+                          : '16.0 - 64.0 mg/L (100% fT > 1–4×MIC; neurotox. > 150 mg/L)'
+                      )}
+                      {tdm.drugId === 'meropenem' && (
+                        currentLang === 'hu'
+                          ? '2.0 - 16.0 mg/L (100% fT > 1–4×MIC; tox. > 44 mg/L)'
+                          : currentLang === 'de'
+                          ? '2,0 - 16,0 mg/L (100% fT > 1–4×MHK; Tox. > 44 mg/L)'
+                          : '2.0 - 16.0 mg/L (100% fT > 1–4×MIC; tox. > 44 mg/L)'
+                      )}
+                      {tdm.drugId === 'linezolid' && (
+                        currentLang === 'hu'
+                          ? 'Völgy: 2.0 - 8.0 mg/L (Cél AUC24: 160–320 mg·h/L)'
+                          : currentLang === 'de'
+                          ? 'Tal: 2,0 - 8,0 mg/L (Ziel-AUC24: 160–320 mg·h/L)'
+                          : 'Trough: 2.0 - 8.0 mg/L (Target AUC24: 160–320 mg·h/L)'
+                      )}
                     </span>
                   </div>
 
@@ -1968,8 +2559,8 @@ export default function TdmCalculatorView() {
                   </div>
                 </div>
 
-                {/* AUC Target Indicator Card for Vancomycin & Aminoglycosides (Gentamicin & Amikacin per IDSA 2026) */}
-                {(tdm.drugId === 'vancomycin' || tdm.drugId === 'gentamicin' || tdm.drugId === 'amikacin') && tdmResult.estimatedAuc24 !== undefined && (
+                {/* AUC Target Indicator Card for Vancomycin, Aminoglycosides (IDSA 2026), and Linezolid */}
+                {(tdm.drugId === 'vancomycin' || tdm.drugId === 'gentamicin' || tdm.drugId === 'amikacin' || tdm.drugId === 'linezolid') && tdmResult.estimatedAuc24 !== undefined && (
                   <div className="bg-indigo-50/70 border border-indigo-200/80 p-4 rounded-xl shadow-xs space-y-2.5">
                     <div className="flex items-center justify-between flex-wrap gap-2">
                       <div className="flex items-center gap-2">
@@ -1977,6 +2568,8 @@ export default function TdmCalculatorView() {
                         <span className="text-xs font-bold text-indigo-950 uppercase tracking-wider">
                           {tdm.drugId === 'vancomycin'
                             ? (currentLang === 'hu' ? 'Becsült 24 órás AUC expozíció (AUC24/MIC)' : currentLang === 'de' ? 'Geschätzte 24h-AUC-Exposition (AUC24/MHK)' : 'Estimated 24h AUC Exposure (AUC24/MIC)')
+                            : tdm.drugId === 'linezolid'
+                            ? (currentLang === 'hu' ? 'Becsült 24 órás AUC expozíció (Linezolid AUC24)' : currentLang === 'de' ? 'Geschätzte 24h-AUC-Exposition (Linezolid AUC24)' : 'Estimated 24h AUC Exposure (Linezolid AUC24)')
                             : (currentLang === 'hu' ? `Becsült 24 órás AUC expozíció (IDSA 2026 AUC24 - ${tdm.drugId === 'gentamicin' ? 'Gentamicin' : 'Amikacin'})` : currentLang === 'de' ? `Geschätzte 24h-AUC-Exposition (IDSA 2026 AUC24 - ${tdm.drugId === 'gentamicin' ? 'Gentamicin' : 'Amikacin'})` : `Estimated 24h AUC Exposure (IDSA 2026 AUC24 - ${tdm.drugId === 'gentamicin' ? 'Gentamicin' : 'Amikacin'})`)}
                         </span>
                       </div>
@@ -1993,9 +2586,15 @@ export default function TdmCalculatorView() {
                               : tdmResult.estimatedAuc24 < 80
                               ? 'bg-amber-100 text-amber-800 border-amber-300'
                               : 'bg-red-100 text-red-800 border-red-300')
-                          : (tdmResult.estimatedAuc24 >= 200 && tdmResult.estimatedAuc24 <= 300
+                          : tdm.drugId === 'amikacin'
+                          ? (tdmResult.estimatedAuc24 >= 200 && tdmResult.estimatedAuc24 <= 300
                               ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
                               : tdmResult.estimatedAuc24 < 200
+                              ? 'bg-amber-100 text-amber-800 border-amber-300'
+                              : 'bg-red-100 text-red-800 border-red-300')
+                          : (tdmResult.estimatedAuc24 >= 160 && tdmResult.estimatedAuc24 <= 320
+                              ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                              : tdmResult.estimatedAuc24 < 160
                               ? 'bg-amber-100 text-amber-800 border-amber-300'
                               : 'bg-red-100 text-red-800 border-red-300')
                       }`}>
@@ -2003,6 +2602,7 @@ export default function TdmCalculatorView() {
                         {tdm.drugId === 'gentamicin' && ' (IDSA 2026 cél: 80–120)'}
                         {tdm.drugId === 'amikacin' && ' (IDSA 2026 cél: 200–300)'}
                         {tdm.drugId === 'vancomycin' && ' (Cél: 400–600)'}
+                        {tdm.drugId === 'linezolid' && (currentLang === 'hu' ? ' (Cél: 160–320)' : currentLang === 'de' ? ' (Ziel: 160–320)' : ' (Target: 160–320)')}
                       </span>
                     </div>
                     <p className="text-[11px] text-indigo-900/90 leading-relaxed">
@@ -2081,9 +2681,86 @@ export default function TdmCalculatorView() {
                                 : 'Estimated exposure exceeds the IDSA 2026 safety limit of 300 mg·h/L (significantly increased risk of ototoxicity and nephrotoxicity)!'
                             }`
                       )}
+                      {tdm.drugId === 'linezolid' && (
+                        currentLang === 'hu'
+                          ? `A Linezolid PK/PD céltartománya: AUC24 160–320 mg·h/L (AUC24/MIC 80–120 MIC = 2 mg/L mellett, völgykoncentráció 2.0–8.0 mg/L). ${
+                              tdmResult.estimatedAuc24 >= 160 && tdmResult.estimatedAuc24 <= 320
+                                ? 'A becsült expozíció az optimális terápiás ablakban van, minimalizálva a thrombocytopenia kockázatát.'
+                                : tdmResult.estimatedAuc24 < 160
+                                ? 'A becsült expozíció a céltartomány alatt van (< 160 mg·h/L: elégtelen szöveti expozíció, terápiás kudarc rizikója).'
+                                : 'A becsült expozíció meghaladja a 320 mg·h/L-t (magas hematológiai toxicitás / thrombocytopenia és neuropathia veszélye)!'
+                            }`
+                          : currentLang === 'de'
+                          ? `PK/PD-Zielbereich für Linezolid: AUC24 160–320 mg·h/L (AUC24/MHK 80–120 bei MHK = 2 mg/L, Talspiegel 2,0–8,0 mg/L). ${
+                              tdmResult.estimatedAuc24 >= 160 && tdmResult.estimatedAuc24 <= 320
+                                ? 'Die geschätzte Exposition liegt im optimalen therapeutischen Fenster.'
+                                : tdmResult.estimatedAuc24 < 160
+                                ? 'Die geschätzte Exposition liegt unter dem Zielbereich (Risiko für Therapieversagen).'
+                                : 'Die geschätzte Exposition übersteigt 320 mg·h/L (stark erhöhtes Risiko für Thrombozytopenie und Neuropathie)!'
+                            }`
+                          : `Linezolid PK/PD target range: AUC24 160–320 mg·h/L (AUC24/MIC 80–120 assuming MIC = 2 mg/L, trough 2.0–8.0 mg/L). ${
+                              tdmResult.estimatedAuc24 >= 160 && tdmResult.estimatedAuc24 <= 320
+                                ? 'Estimated exposure is within the optimal therapeutic window, minimizing thrombocytopenia risk.'
+                                : tdmResult.estimatedAuc24 < 160
+                                ? 'Estimated exposure is below target (< 160 mg·h/L: risk of subtherapeutic tissue exposure and clinical failure).'
+                                : 'Estimated exposure exceeds 320 mg·h/L (substantially elevated risk of thrombocytopenia, anemia, and neuropathy)!'
+                            }`
+                      )}
                     </p>
                   </div>
                 )}
+
+                {/* Beta-lactam PK/PD Time-Dependent Exposure Card (Piperacillin/Tazobactam & Meropenem) */}
+                {(tdm.drugId === 'piperacillin_tazobactam' || tdm.drugId === 'meropenem') && (() => {
+                  const troughNum = parseFloat(tdm.measuredTrough) || 0;
+                  const freeFraction = tdm.drugId === 'piperacillin_tazobactam' ? 0.70 : 0.98;
+                  const freeTrough = Math.round(troughNum * freeFraction * 10) / 10;
+                  const refMic = tdm.drugId === 'piperacillin_tazobactam' ? 16 : 2;
+                  const micMultiple = Math.round((freeTrough / refMic) * 10) / 10;
+                  const isOk = tdm.drugId === 'piperacillin_tazobactam'
+                    ? (troughNum >= 16 && troughNum <= 64)
+                    : (troughNum >= 2 && troughNum <= 16);
+                  const isLow = tdm.drugId === 'piperacillin_tazobactam' ? troughNum < 16 : troughNum < 2;
+
+                  return (
+                    <div className="bg-indigo-50/70 border border-indigo-200/80 p-4 rounded-xl shadow-xs space-y-2.5">
+                      <div className="flex items-center justify-between flex-wrap gap-2">
+                        <div className="flex items-center gap-2">
+                          <Activity className="w-4 h-4 text-indigo-600" />
+                          <span className="text-xs font-bold text-indigo-950 uppercase tracking-wider">
+                            {currentLang === 'hu'
+                              ? `Béta-laktám PK/PD index (100% fT > MIC)`
+                              : currentLang === 'de'
+                              ? `Beta-Lactam PK/PD-Index (100% fT > MHK)`
+                              : `Beta-Lactam PK/PD Index (100% fT > MIC)`}
+                          </span>
+                        </div>
+                        <span className={`px-2.5 py-0.5 rounded-full text-xs font-extrabold border ${
+                          isOk
+                            ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                            : isLow
+                            ? 'bg-amber-100 text-amber-800 border-amber-300'
+                            : 'bg-red-100 text-red-800 border-red-300'
+                        }`}>
+                          {currentLang === 'hu' ? 'Szabad fCmin' : currentLang === 'de' ? 'Freie fCmin' : 'Unbound fCmin'}: ~{freeTrough} mg/L ({micMultiple}× MIC)
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-indigo-900/90 leading-relaxed">
+                        {tdm.drugId === 'piperacillin_tazobactam'
+                          ? (currentLang === 'hu'
+                              ? `Referencia EUCAST P. aeruginosa határérték: MIC = 16 mg/L (~70% szabad frakció). A mért völgy/steady-state koncentráció (${troughNum} mg/L) alapján a becsült szabad völgyszint ~${freeTrough} mg/L. ${troughNum < 16 ? 'Nem éri el a 100% fT > MIC célt!' : troughNum <= 64 ? 'Teljesül a 100% fT > 1–4×MIC cél.' : troughNum > 150 ? 'KRITIKUS: > 150 mg/L felett akut neurotoxicitás veszélye!' : 'Szupraterápiás akkumuláció (> 64 mg/L).'}`
+                              : currentLang === 'de'
+                              ? `EUCAST P. aeruginosa Grenzwert: MHK = 16 mg/L (~70 % freie Fraktion). Geschätzter freier Talspiegel: ~${freeTrough} mg/L. ${troughNum < 16 ? 'Verfehlt 100% fT > MHK!' : troughNum <= 64 ? 'Erreicht sicher 100% fT > 1–4×MHK.' : troughNum > 150 ? 'KRITISCH: Akute Neurotoxizitätsgefahr (> 150 mg/L)!' : 'Supratherapeutische Kumulation (> 64 mg/L).'}`
+                              : `Reference EUCAST P. aeruginosa breakpoint: MIC = 16 mg/L (~70% unbound fraction). Estimated unbound trough: ~${freeTrough} mg/L. ${troughNum < 16 ? 'Fails to achieve 100% fT > MIC!' : troughNum <= 64 ? 'Reliably achieves 100% fT > 1–4×MIC.' : troughNum > 150 ? 'CRITICAL: > 150 mg/L carries acute neurotoxicity risk!' : 'Supratherapeutic accumulation (> 64 mg/L).'}`)
+                          : (currentLang === 'hu'
+                              ? `Referencia EUCAST határérték: MIC = 2 mg/L (~98% szabad frakció). A mért völgy/steady-state koncentráció (${troughNum} mg/L) alapján a becsült szabad völgyszint ~${freeTrough} mg/L. ${troughNum < 2 ? 'Nem éri el a 100% fT > MIC célt!' : troughNum <= 16 ? 'Teljesül a 100% fT > 1–4×MIC cél.' : troughNum > 44 ? 'KRITIKUS: > 44 mg/L felett görcsroham és nefrotoxicitás veszélye!' : 'Szupraterápiás akkumuláció (> 16 mg/L).'}`
+                              : currentLang === 'de'
+                              ? `EUCAST Grenzwert: MHK = 2 mg/L (~98 % freie Fraktion). Geschätzter freier Talspiegel: ~${freeTrough} mg/L. ${troughNum < 2 ? 'Verfehlt 100% fT > MHK!' : troughNum <= 16 ? 'Erreicht sicher 100% fT > 1–4×MHK.' : troughNum > 44 ? 'KRITISCH: Hohes Krampf- und Nephrotoxizitätsrisiko (> 44 mg/L)!' : 'Supratherapeutische Kumulation (> 16 mg/L).'}`
+                              : `Reference EUCAST breakpoint: MIC = 2 mg/L (~98% unbound fraction). Estimated unbound trough: ~${freeTrough} mg/L. ${troughNum < 2 ? 'Fails to achieve 100% fT > MIC!' : troughNum <= 16 ? 'Reliably achieves 100% fT > 1–4×MIC.' : troughNum > 44 ? 'CRITICAL: > 44 mg/L carries high seizure and nephrotoxicity risk!' : 'Supratherapeutic accumulation (> 16 mg/L).'}`)}
+                      </p>
+                    </div>
+                  );
+                })()}
 
                 {/* Detailed comments / advice card */}
                 <div className="bg-white border border-slate-200 p-5 rounded-xl shadow-sm space-y-4">
@@ -2163,6 +2840,9 @@ export default function TdmCalculatorView() {
                 {tdm.drugId === 'vancomycin' && lt.tips_vancomycin}
                 {tdm.drugId === 'gentamicin' && lt.tips_gentamicin}
                 {tdm.drugId === 'amikacin' && lt.tips_amikacin}
+                {tdm.drugId === 'piperacillin_tazobactam' && lt.tips_piperacillin_tazobactam}
+                {tdm.drugId === 'meropenem' && lt.tips_meropenem}
+                {tdm.drugId === 'linezolid' && lt.tips_linezolid}
                 {tdm.drugId === 'voriconazole' && lt.tips_voriconazole}
               </p>
             </div>
