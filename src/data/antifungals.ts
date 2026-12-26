@@ -751,6 +751,135 @@ export const antifungalsData: AntifungalData[] = [
     }
   },
   {
+    id: 'posaconazole',
+    name: 'Posaconazol',
+    abbreviation: 'POS',
+    brandNames: 'Noxafil',
+    group: {
+      hu: 'Azolok (Második generációs széles spektrumú triazol)',
+      en: 'Azoles (Second-generation extended-spectrum triazole)',
+      de: 'Azole (Breitspektrum-Triazol der zweiten Generation)'
+    },
+    halfLife: {
+      hu: 'Hosszú, átlagosan 25–35 óra (tartomány: 20–66 óra); a gyomornedv-ellenálló tabletta és az i.v. forma napi 1× adagolást tesz lehetővé.',
+      en: 'Long, average 25–35 hours (range: 20–66 hours); supports once-daily dosing for delayed-release tablets and IV solution.',
+      de: 'Lang, durchschnittlich 25–35 Stunden (Bereich: 20–66 Stunden); ermöglicht 1× tägliche Gabe bei magensaftresistenten Tabletten und i.v.-Lösung.'
+    },
+    effectType: {
+      hu: 'Fungicid (Aspergillus fajok és részben Mucorales ellen); Fungisztatikus (Candida ellen)',
+      en: 'Fungicidal (against Aspergillus species and variably Mucorales); Fungistatic (against Candida)',
+      de: 'Fungizid (gegen Aspergillus-Spezies und variabel gegen Mucorales); Fungistatisch (gegen Candida)'
+    },
+    pae: {
+      hu: 'Kifejezett és tartós mind Aspergillus, mind Candida fajok esetén.',
+      en: 'Pronounced and prolonged against both Aspergillus and Candida species.',
+      de: 'Ausgeprägt und langanhaltend sowohl gegen Aspergillus- als auch gegen Candida-Spezies.'
+    },
+    spectrum: {
+      hu: 'Aspergillus fajok (A. fumigatus, A. flavus, A. niger, A. terreus), Mucorales (Rhizopus, Mucor, Lichtheimia), Candida fajok (beleértve a Fluconazol-rezisztens C. krusei és sok C. glabrata törzset), Cryptococcus neoformans, endémiás dimorf gombák (Histoplasma, Coccidioides, Blastomyces). (Fusarium és Scedosporium ellen korlátozott/változó aktivitás).',
+      en: 'Aspergillus species (A. fumigatus, A. flavus, A. niger, A. terreus), Mucorales (Rhizopus, Mucor, Lichtheimia), Candida species (including Fluconazole-resistant C. krusei and many C. glabrata strains), Cryptococcus neoformans, endemic dimorphic fungi (Histoplasma, Coccidioides, Blastomyces). (Limited/variable activity against Fusarium and Scedosporium).',
+      de: 'Aspergillus-Spezies (A. fumigatus, A. flavus, A. niger, A. terreus), Mucorales (Rhizopus, Mucor, Lichtheimia), Candida-Spezies (inkl. Fluconazol-resistenter C. krusei und vieler C. glabrata-Stämme), Cryptococcus neoformans, endemische dimorphe Pilze (Histoplasma, Coccidioides, Blastomyces). (Begrenzte/variable Aktivität gegen Fusarium und Scedosporium).'
+    },
+    specialFeature: {
+      hu: 'A nagy kockázatú hematológiai betegek (AML/MDS, súlyos GVHD) invazív penészgomba-profilaxisának arany standard szere; Mucorales ellen is hatásos. A gyomornedv-ellenálló tabletta és a belsőleges szuszpenzió NEM helyettesíthető egymással mg-ra!',
+      en: 'Gold standard for invasive mold prophylaxis in high-risk hematologic patients (AML/MDS, severe GVHD); active against Mucorales. Delayed-release tablets and oral suspension are NOT mg-for-mg interchangeable!',
+      de: 'Goldstandard für die invasive Schimmelpilz-Prophylaxe bei hämatologischen Hochrisikopatienten (AML/MDS, schwere GVHD); wirksam gegen Mucorales. Magensaftresistente Tabletten und orale Suspension sind NICHT mg-für-mg austauschbar!'
+    },
+    mechanismOfAction: {
+      hu: 'Szelektíven gátolja a gomba lanoszterol 14-alfa-demetiláz (CYP51) enzimét, blokkolva az ergoszterol bioszintézisét. A toxikus szterol-prekurzorok felhalmozódása és az ergoszterol hiánya károsítja a sejtmembrán integritását és gátolja a gombaszaporodást.',
+      en: 'Selectively inhibits fungal lanosterol 14-alpha-demethylase (CYP51), blocking ergosterol biosynthesis. Accumulation of toxic sterol precursors and ergosterol depletion disrupt cell membrane integrity and inhibit fungal growth.',
+      de: 'Hemmt selektiv die pilzliche Lanosterol-14-alpha-Demethylase (CYP51) und blockiert die Ergosterolbiosynthese. Die Akkumulation toxischer Sterolvorläufer und der Ergosterolmangel schädigen die Zellmembranintegrität und hemmen das Pilzwachstum.'
+    },
+    dosage: {
+      adult: {
+        hu: 'Gyomornedv-ellenálló (DR) tabletta / i.v. oldat (preferált): 1. nap telítő dózis 2× 300 mg, majd napi 1× 300 mg (i.v. adás ~90 perc alatt centrális vénába). Belsőleges szuszpenzió (csak ha a tabletta nem adható): profilaxis 3× 200 mg/nap; terápiás/mentőkezelés 2× 400 mg/nap kiadós, zsíros étkezéssel (vagy 4× 200 mg, ha nem tud enni). Oropharyngealis candidiasis (szuszpenzió): 1. nap 2× 100 mg, majd 13 napig 1× 100 mg.',
+        en: 'Delayed-release (DR) tablets / IV solution (preferred): Day 1 loading dose 300 mg q12h, then 300 mg once daily (IV infused over ~90 min via central line). Oral suspension (only if tablets unavailable): prophylaxis 200 mg TID; refractory treatment 400 mg BID with a full/high-fat meal (or 200 mg QID if unable to eat). Oropharyngeal candidiasis (suspension): Day 1 100 mg BID, then 100 mg daily for 13 days.',
+        de: 'Magensaftresistente (DR) Tabletten / i.v.-Lösung (bevorzugt): 1. Tag Sättigungsdosis 2× 300 mg, danach 1× 300 mg täglich (i.v. über ~90 Min. zentralvenös). Orale Suspension (nur falls Tabletten nicht möglich): Prophylaxe 3× 200 mg/Tag; Salvage-Therapie 2× 400 mg/Tag zu einer fettreichen Mahlzeit (oder 4× 200 mg bei fehlender Nahrungsaufnahme). Oropharyngeale Candidose (Suspension): Tag 1 2× 100 mg, dann 13 Tage 1× 100 mg.'
+      },
+      pediatric: {
+        hu: '2 éves kortól törzskönyvezett (≥40 kg: felnőtt dózis, 2× 300 mg az 1. napon, majd 1× 300 mg/nap; <40 kg: testsúlyalapú i.v. vagy retardált szuszpenziós/tablettás adagolás az alkalmazási előírás szerint, max. 300 mg/dózis). 2 éves kor alatt korlátozott klinikai adat.',
+        en: 'Approved from 2 years of age (≥40 kg: adult dosing, 300 mg BID on Day 1, then 300 mg once daily; <40 kg: weight-based dosing via IV or delayed-release oral suspension/tablets per SmPC, max 300 mg/dose). Limited data under 2 years.',
+        de: 'Ab 2 Jahren zugelassen (≥40 kg: Erwachsenendosierung, 2× 300 mg an Tag 1, dann 1× 300 mg täglich; <40 kg: gewichtsadaptierte Gabe i.v. oder als retardierte Suspension/Tablette gemäß Fachinformation, max. 300 mg/Dosis). Begrenzte Daten unter 2 Jahren.'
+      },
+      renal: {
+        hu: 'Orális készítmények (tabletta, szuszpenzió): semmilyen fokú veseelégtelenségben nem igényel adagmódosítást (súlyos esetben szorosabb monitorozás). Az i.v. forma SBECD (ciklodextrin) hordozóanyagot tartalmaz: GFR < 50 ml/perc esetén az i.v. adás kerülendő, orális DR tabletta preferált!',
+        en: 'Oral formulations (DR tablets, suspension): No dose adjustment required in any degree of renal impairment (monitor closely in severe impairment). The IV formulation contains SBECD (cyclodextrin): avoid IV if CrCl/GFR < 50 mL/min and switch to oral DR tablets whenever possible!',
+        de: 'Orale Darreichungsformen (DR-Tabletten, Suspension): Keine Dosisanpassung bei Niereninsuffizienz jeglichen Grades erforderlich. Die i.v.-Form enthält SBECD (Cyclodextrin): bei GFR < 50 ml/min vermeiden und nach Möglichkeit auf orale DR-Tabletten umstellen!'
+      },
+      hepatic: {
+        hu: 'Enyhe, középsúlyos és súlyos májkárosodásban (Child-Pugh A, B, C) sem igényel rutinszerű dózismódosítást, de az expozíció mérsékelten emelkedhet, ezért a májenzimek és a bilirubin szoros követése ajánlott.',
+        en: 'No routine dose adjustment required in mild, moderate, or severe hepatic impairment (Child-Pugh A, B, C), though exposure may be slightly increased; close monitoring of liver enzymes and bilirubin is recommended.',
+        de: 'Keine routinemäßige Dosisanpassung bei leichter, mäßiger oder schwerer Leberfunktionsstörung (Child-Pugh A, B, C) erforderlich; aufgrund leicht erhöhter Exposition wird eine engmaschige Kontrolle der Leberenzyme und des Bilirubins empfohlen.'
+      }
+    },
+    indications: {
+      hu: [
+        'Invazív gombás fertőzések profilaxisa nagy kockázatú hematológiai betegekben (AML/MDS indukciós kemoterápia, allogén HSCT súlyos GVHD esetén)',
+        'Invazív aspergillosis elsővonalbeli vagy mentőöv-kezelése (salvage therapy) egyéb szerek intoleranciája/hatástalansága esetén',
+        'Mucormycosis (zygomycosis) mentő- és fenntartó (step-down) kezelése, illetve alternatíva L-AmB intolerancia esetén',
+        'Refrakter fusariosis, chromoblastomycosis, mycetoma és coccidioidomycosis kezelése',
+        'Oropharyngealis candidiasis (különösen Fluconazol- vagy Itraconazol-refrakter esetekben)'
+      ],
+      en: [
+        'Prophylaxis of invasive fungal infections in high-risk hematologic patients (AML/MDS remission-induction chemotherapy, allogeneic HSCT with severe GVHD)',
+        'First-line or salvage treatment of invasive aspergillosis in patients refractory to or intolerant of other agents',
+        'Salvage and step-down treatment of mucormycosis (zygomycosis), or alternative when L-AmB is unsuitable',
+        'Treatment of refractory fusariosis, chromoblastomycosis, mycetoma, and coccidioidomycosis',
+        'Oropharyngeal candidiasis (particularly Fluconazole- or Itraconazole-refractory cases)'
+      ],
+      de: [
+        'Prophylaxe invasiver Pilzinfektionen bei hämatologischen Hochrisikopatienten (AML/MDS-Induktionschemotherapie, allogene KMT mit schwerer GVHD)',
+        'Erstlinien- oder Salvage-Therapie der invasiven Aspergillose bei Therapieresistenz oder Unverträglichkeit anderer Mittel',
+        'Salvage- und Step-down-Therapie der Mukormykose (Zygomykose) bzw. Alternative bei L-AmB-Unverträglichkeit',
+        'Therapie von refraktärer Fusariose, Chromoblastomykose, Myzetom und Kokzidioidomykose',
+        'Oropharyngeale Candidose (insbesondere bei Fluconazol- oder Itraconazol-Refraktärität)'
+      ]
+    },
+    sideEffects: {
+      hu: [
+        'Gastrointestinalis panaszok (hányinger, hányás, hasmenés, hasi fájdalom)',
+        'Hepatotoxicitás (ALT, AST, bilirubin emelkedése; ritkán súlyos cholestasis vagy hepatitis)',
+        'Elektrolitzavarok (hypokalaemia, hypomagnesaemia) és pszeudohiperaldoszteronizmus (magas vérnyomás + hypokalaemia + alacsony renin/aldoszteron)',
+        'QTc-intervallum megnyúlása (ritmuszavar-veszély más QT-nyújtó szerekkel együtt)',
+        'Fejfájás, láz, bőrkiütés, perifériás ödéma, infúziós helyi reakció (i.v. forma esetén)'
+      ],
+      en: [
+        'Gastrointestinal disturbances (nausea, vomiting, diarrhea, abdominal pain)',
+        'Hepatotoxicity (elevated ALT, AST, bilirubin; rarely severe cholestasis or hepatitis)',
+        'Electrolyte imbalances (hypokalemia, hypomagnesemia) and pseudohyperaldosteronism (hypertension + hypokalemia + suppressed renin/aldosterone)',
+        'QTc interval prolongation (arrhythmia risk with other QT-prolonging medications)',
+        'Headache, fever, rash, peripheral edema, infusion-site reactions (IV formulation)'
+      ],
+      de: [
+        'Gastrointestinale Beschwerden (Übelkeit, Erbrechen, Durchfall, Bauchschmerzen)',
+        'Hepatotoxizität (Anstieg von ALT, AST, Bilirubin; selten schwere Cholestase oder Hepatitis)',
+        'Elektrolytstörungen (Hypokaliämie, Hypomagnesiämie) und Pseudohyperaldosteronismus (Hypertonie + Hypokaliämie + erniedrigtes Renin/Aldosteron)',
+        'QTc-Intervall-Verlängerung (Arrhythmierisiko mit anderen QT-verlängernden Medikamenten)',
+        'Kopfschmerzen, Fieber, Hautausschlag, periphere Ödeme, Reaktionen an der Infusionsstelle (i.v.-Form)'
+      ]
+    },
+    practicalTips: {
+      hu: [
+        'Gyógyszerforma figyelmeztetés: a gyomornedv-ellenálló (DR) tabletta és a belsőleges szuszpenzió NEM cserélhető ki mg-ra! A DR tabletta sokkal megbízhatóbb felszívódású, és PPI/étkezés alig befolyásolja. A szuszpenziót kötelező kiadós zsíros étkezéssel vagy savas itallal bevenni, PPI-k és hasmenés jelentősen rontják a felszívódását!',
+        'Terápiás gyógyszerszint-monitorozás (TDM) erősen javasolt (steady-state elérése után, ~5–7. nap): célérték völgykoncentráció (Cmin) profilaxisban ≥ 0,7 mg/L, invazív gombafertőzés kezelésében ≥ 1,0–1,25 mg/L (felső határ általában < 3,75 mg/L).',
+        'Erős CYP3A4 gátló! Jelentősen növeli a tacrolimus, ciklosporin, sirolimus, venetoclax és midazolam szintjét (a vincristin-nel együtt adva súlyos neurotoxicitás miatt ellenjavallt!). A rifampicin, carbamazepin és phenytoin drasztikusan csökkentik a posaconazol szintjét.',
+        'Pszeudohiperaldoszteronizmus (PIPH): rendszeresen ellenőrizze a vérnyomást és a szérum káliumszintet! Újonnan fellépő hipertónia + hypokalaemia esetén gondoljon erre, mérjen TDM-et, és mérlegelje a dóziscsökkentést vagy más azolra (pl. isavuconazol) való váltást.'
+      ],
+      en: [
+        'Formulation warning: delayed-release (DR) tablets and oral suspension are NOT mg-for-mg interchangeable! DR tablets offer far superior, predictable bioavailability minimally affected by PPIs or food. Oral suspension MUST be taken with a high-fat meal or acidic beverage and loses absorption with PPIs or diarrhea!',
+        'Therapeutic Drug Monitoring (TDM) is strongly recommended (at steady state, ~day 5–7): target trough (Cmin) ≥ 0.7 mg/L for prophylaxis and ≥ 1.0–1.25 mg/L for treatment of invasive mold infections (general upper limit < 3.75 mg/L).',
+        'Potent CYP3A4 inhibitor! Markedly increases levels of tacrolimus, cyclosporine, sirolimus, venetoclax, and midazolam (contraindicated with vincristine due to severe neurotoxicity!). Strong CYP3A4 inducers (rifampicin, carbamazepine, phenytoin) sharply reduce posaconazole levels.',
+        'Pseudohyperaldosteronism (PIPH): monitor blood pressure and serum potassium regularly! New-onset hypertension + hypokalemia should trigger TDM testing and consideration of dose reduction or switching azoles (e.g., to isavuconazole).'
+      ],
+      de: [
+        'Darreichungsform-Warnung: Magensaftresistente (DR) Tabletten und orale Suspension sind NICHT mg-für-mg austauschbar! DR-Tabletten haben eine deutlich zuverlässigere Bioverfügbarkeit und werden kaum durch PPI oder Nahrung beeinflusst. Die Suspension MUSS mit einer fettreichen Mahlzeit oder einem sauren Getränk eingenommen werden (PPI und Durchfall vermindern die Resorption stark!).',
+        'Therapeutisches Drug Monitoring (TDM) dringend empfohlen (im Steady State, ca. Tag 5–7): Ziel-Talspiegel (Cmin) ≥ 0,7 mg/L bei Prophylaxe und ≥ 1,0–1,25 mg/L bei Therapie invasiver Schimmelpilzinfektionen (allgemeine Obergrenze < 3,75 mg/L).',
+        'Starker CYP3A4-Inhibitor! Erhöht deutlich die Spiegel von Tacrolimus, Ciclosporin, Sirolimus, Venetoclax und Midazolam (mit Vincristin wegen schwerer Neurotoxizität kontraindiziert!). Starke CYP3A4-Induktoren (Rifampicin, Carbamazepin, Phenytoin) senken den Posaconazol-Spiegel stark.',
+        'Pseudohyperaldosteronismus (PIPH): Blutdruck und Serumkalium regelmäßig überwachen! Bei neu aufgetretener Hypertonie + Hypokaliämie TDM bestimmen und eine Dosisreduktion oder einen Wechsel (z. B. auf Isavuconazol) erwägen.'
+      ]
+    }
+  },
+  {
     id: 'anidulafungin',
     name: 'Anidulafungin',
     abbreviation: 'ANI',
